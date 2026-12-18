@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#005a9e" />
-<title>BMA Congestion Analysis | Spatial Lineage Dashboard (FY 2566–2568) — © Prapawadee_W.</title>
+<meta name="theme-color" content="#14304D" />
+<title>แดชบอร์ดจุดปัญหาจราจร กทม. ปีงบประมาณ 2566–2568 — © Prapawadee_W.</title>
 <meta name="description" content="Portfolio dashboard for BMA traffic congestion analysis — spatial lineage, corridor clustering, and multi-agency intervention mapping by Prapawadee W., Statistics & Research Group, BMA Traffic and Transportation Department." />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -18,31 +18,39 @@
 
 <style>
 :root {
-  --ink: #0F172A;
+  /* GOV.BKK tokens (measured from gov.bangkok.go.th, 13 Nov 2026) */
+  --ink: #111827;          /* headings */
   --ink-soft: #334155;
   --steel: #475569;
   --muted: #64748B;
-  --line: #E2E8F0;
+  --line: #E5E7EB;
   --line-soft: #F1F5F9;
-  --paper: #F8FAFC;
+  --card-line: #F3F4F6;    /* card border, no shadow */
+  --paper: #F8FAFC;        /* page background */
   --panel: #FFFFFF;
+  --mint: #EAF0F6;         /* section band / highlight */
 
-  --brand: #0073ce;
-  --brand-2: #0d8cd8;
-  --brand-3: #6fa7e3;
-  --accent: #ffb449;
-  --accent-soft: #ffeb9c;
-  --success: #00997a;
-  --warning: #e08600;
+  --brand: #204268;        /* navy: primary (brand colour #204268) */
+  --brand-deep: #14304D;
+  --brand-2: #3A5F87;
+  --brand-3: #7C9CBF;      /* light navy */
+  --accent: #E8A447;       /* amber */
+  --accent-soft: #FDF1DA;
+  --info: #2563EB;
+  --success: #007744;      /* semantic: คงสีเขียวสำหรับสถานะ "เสร็จสิ้น" */
+  --warning: #B45309;      /* amber text (AA on white) */
   --danger: #DC2626;
 
-  --y2566: #799987;
-  --y2567: #0d8cd8;
-  --y2568: #0073ce;
+  --y2566: #8FA9C4;
+  --y2567: #50769F;
+  --y2568: #204268;
 
-  --shadow-sm: 0 1px 2px rgba(15,23,42,0.06), 0 1px 3px rgba(15,23,42,0.05);
-  --shadow-md: 0 4px 6px -1px rgba(15,23,42,0.08), 0 2px 4px -2px rgba(15,23,42,0.04);
-  --shadow-lg: 0 12px 24px -8px rgba(29,78,216,0.20), 0 4px 8px rgba(15,23,42,0.06);
+  /* spacing scale 4/8/12/16/24/32/48 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+
+  --shadow-sm: none;
+  --shadow-md: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-lg: 0 4px 12px rgba(32,66,104,0.14);
 }
 
 * { box-sizing: border-box; }
@@ -50,10 +58,10 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   font-family: "Sarabun", sans-serif;
-  font-size: 15.5px;
-  color: var(--ink);
+  font-size: 16px;
+  color: #1e293b;
   background: var(--paper);
-  line-height: 1.7;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -84,7 +92,7 @@ body {
   box-shadow: var(--shadow-sm);
 }
 .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
-.brand-text small { color: var(--muted); font-weight: 500; font-size: 0.78rem; }
+.brand-text small { color: var(--muted); font-weight: 500; font-size: 0.85rem; }
 .top-nav {
   display: flex; gap: 2px; flex-wrap: nowrap;
 }
@@ -105,7 +113,7 @@ body {
 .hero {
   position: relative;
   padding: 80px 24px 64px;
-  background: linear-gradient(135deg, #003a69 0%, #0073ce 55%, #0d8cd8 100%);
+  background: linear-gradient(135deg, #0D2238 0%, #204268 55%, #3A5F87 100%);
   color: white;
   overflow: hidden;
 }
@@ -113,7 +121,7 @@ body {
   content: "";
   position: absolute; inset: 0;
   background:
-    radial-gradient(circle at 80% 20%, rgba(74,144,226,0.25), transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(111,170,138,0.25), transparent 50%),
     radial-gradient(circle at 20% 80%, rgba(224,168,0,0.12), transparent 45%);
   pointer-events: none;
 }
@@ -131,7 +139,7 @@ body {
   background: rgba(255,255,255,0.10);
   border: 1px solid rgba(255,255,255,0.22);
   border-radius: 999px;
-  font-size: 0.82rem; font-weight: 500;
+  font-size: 0.875rem; font-weight: 500;
   margin-bottom: 18px;
 }
 .hero-tag-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
@@ -141,7 +149,7 @@ body {
   font-weight: 700; line-height: 1.2;
   letter-spacing: -0.01em;
 }
-.hero h1 .accent { color: #ffde55; }
+.hero h1 .accent { color: #e8a447; }
 .hero .lede {
   font-size: clamp(0.95rem, 0.4vw + 0.85rem, 1.1rem);
   opacity: 0.92;
@@ -158,7 +166,7 @@ body {
   background: rgba(255,255,255,0.10);
   border: 1px solid rgba(255,255,255,0.18);
   border-radius: 6px;
-  font-size: 0.8rem; font-weight: 500;
+  font-size: 0.875rem; font-weight: 500;
 }
 .hero-cta {
   display: flex; gap: 12px; flex-wrap: wrap;
@@ -172,7 +180,7 @@ body {
   border: none; cursor: pointer;
   transition: all 0.15s ease;
 }
-.btn-primary { background: #ffde55; color: #005a9e; }
+.btn-primary { background: #e8a447; color: #14304D; }
 .btn-primary:hover { background: white; transform: translateY(-1px); }
 .btn-outline { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.4); }
 .btn-outline:hover { background: rgba(255,255,255,0.1); }
@@ -198,24 +206,24 @@ body {
 }
 .profile-avatar {
   width: 56px; height: 56px;
-  background: linear-gradient(135deg, #ffde55 0%, #ffb449 100%);
+  background: linear-gradient(135deg, #e8a447 0%, #e8a447 100%);
   border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  font-weight: 700; font-size: 1.15rem; letter-spacing: 0.5px; color: #005a9e;
+  font-weight: 700; font-size: 1.15rem; letter-spacing: 0.5px; color: #14304D;
 }
 .profile-name { font-weight: 700; font-size: 1.05rem; line-height: 1.3; }
-.profile-role { font-size: 0.82rem; opacity: 0.85; margin-top: 2px; }
+.profile-role { font-size: 0.875rem; opacity: 0.85; margin-top: 2px; }
 .hero-stat-list { display: grid; gap: 12px; }
 .hero-stat-row {
   display: flex; justify-content: space-between; align-items: baseline;
   font-size: 0.9rem;
 }
 .hero-stat-row .label { opacity: 0.85; }
-.hero-stat-row .val { font-weight: 700; font-size: 1.05rem; color: #ffde55; font-family: "JetBrains Mono", monospace; }
+.hero-stat-row .val { font-weight: 700; font-size: 1.05rem; color: #e8a447; font-family: "Anuphan","Sarabun",sans-serif; font-variant-numeric: tabular-nums; }
 .hero-asof {
   margin-top: 14px; padding-top: 12px;
   border-top: 1px solid rgba(255,255,255,0.15);
-  font-size: 0.78rem; opacity: 0.8; line-height: 1.6;
+  font-size: 0.85rem; opacity: 0.8; line-height: 1.6;
 }
 
 /* ========== TABS ========== */
@@ -283,16 +291,16 @@ body {
 .kpi.warning::before { background: var(--warning); }
 .kpi.danger::before { background: var(--danger); }
 .kpi .lbl {
-  font-size: 0.76rem; color: var(--muted);
+  font-size: 0.85rem; color: var(--muted);
   font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
   margin-bottom: 8px;
 }
 .kpi .val {
   font-size: 1.9rem; font-weight: 700; color: var(--brand);
-  font-family: "JetBrains Mono", monospace;
+  font-family: "Anuphan","Sarabun",sans-serif; font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
-.kpi .hint { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+.kpi .hint { font-size: 0.875rem; color: var(--muted); margin-top: 6px; }
 
 /* ========== SECTIONS ========== */
 .section {
@@ -318,7 +326,7 @@ body {
   margin-top: 4px;
 }
 .section-head .en {
-  font-size: 0.78rem; font-style: italic; color: var(--muted); font-weight: 400;
+  font-size: 0.85rem; font-style: italic; color: var(--muted); font-weight: 400;
   margin-left: 6px;
 }
 
@@ -352,14 +360,14 @@ body {
   margin-bottom: 8px;
 }
 .tl-year {
-  font-family: "JetBrains Mono", monospace;
+  font-family: "Anuphan","Sarabun",sans-serif; font-variant-numeric: tabular-nums;
   font-size: 1.4rem; font-weight: 700; color: var(--brand);
 }
 .tl-badge {
   display: inline-block; padding: 3px 10px;
   background: var(--accent-soft); color: var(--warning);
   border-radius: 999px;
-  font-size: 0.78rem; font-weight: 600;
+  font-size: 0.85rem; font-weight: 600;
 }
 .tl-title { font-weight: 700; font-size: 1.05rem; color: var(--ink); }
 .tl-body {
@@ -382,7 +390,7 @@ body {
   border: 1px solid var(--line);
   border-radius: 6px;
 }
-.tl-stat strong { color: var(--brand); font-family: "JetBrains Mono", monospace; }
+.tl-stat strong { color: var(--brand); font-family: "Anuphan","Sarabun",sans-serif; font-variant-numeric: tabular-nums; }
 .tl-title-line {
   font-weight: 700; font-size: 1.02rem; color: var(--ink);
   margin-bottom: 8px;
@@ -401,7 +409,7 @@ body {
   background: var(--line-soft);
   border-radius: 8px;
   display: grid; gap: 6px;
-  font-size: 0.84rem; color: var(--ink-soft);
+  font-size: 0.875rem; color: var(--ink-soft);
 }
 .tl-sw {
   display: inline-block; width: 12px; height: 12px;
@@ -427,10 +435,10 @@ body {
   position: relative;
 }
 .flow-card.y66 { border-color: var(--y2566); }
-.flow-card.y67 { border-color: var(--y2567); background: linear-gradient(180deg, white 0%, #F0F6FC 100%); }
-.flow-card.y68 { border-color: var(--y2568); background: linear-gradient(180deg, white 0%, #E8F1FA 100%); }
+.flow-card.y67 { border-color: var(--y2567); background: linear-gradient(180deg, white 0%, #F0FAF5 100%); }
+.flow-card.y68 { border-color: var(--y2568); background: linear-gradient(180deg, white 0%, #E6F9F3 100%); }
 .flow-card .num {
-  font-family: "JetBrains Mono", monospace;
+  font-family: "Anuphan","Sarabun",sans-serif; font-variant-numeric: tabular-nums;
   font-size: 2.4rem; font-weight: 700;
   color: var(--brand); line-height: 1;
 }
@@ -439,7 +447,7 @@ body {
   margin-top: 6px; font-weight: 600;
 }
 .flow-card .desc {
-  font-size: 0.82rem; color: var(--ink-soft);
+  font-size: 0.875rem; color: var(--ink-soft);
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
@@ -455,6 +463,29 @@ body {
     font-size: 1.6rem; color: var(--brand-3); font-weight: 600;
   }
 }
+
+
+.flow.flow-4 { grid-template-columns: 1fr; }
+.flow-card .step { font: 700 .8rem "Anuphan", sans-serif; color: #fff; display: inline-block; padding: 2px 10px; border-radius: 999px; margin-bottom: 10px; }
+.flow-card.s1 { border-color: #0e9488; } .flow-card.s1 .step { background: #0e9488; }
+.flow-card.s2 { border-color: #2563eb; } .flow-card.s2 .step { background: #2563eb; }
+.flow-card.s3 { border-color: #204268; } .flow-card.s3 .step { background: #204268; }
+.flow-card.s4 { border-color: #dc2626; } .flow-card.s4 .step { background: #dc2626; }
+.flow-card.s1 .num { color: #0e9488; } .flow-card.s2 .num { color: #2563eb; } .flow-card.s3 .num { color: #204268; } .flow-card.s4 .num { color: #dc2626; }
+@media (min-width: 720px) { .flow.flow-4 { grid-template-columns: 1fr 1fr; } .flow.flow-4 .flow-arrow { display: none; } }
+@media (min-width: 1200px) { .flow.flow-4 { grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; align-items: stretch; } .flow.flow-4 .flow-arrow { display: flex; } }
+:root[data-theme="dark"] .flow-card.s1 .num { color: #5EC9BD; } :root[data-theme="dark"] .flow-card.s2 .num { color: #7FA9F5; } :root[data-theme="dark"] .flow-card.s3 .num { color: #9DB9D8; } :root[data-theme="dark"] .flow-card.s4 .num { color: #F28B8B; }
+
+
+:root[data-theme="dark"] .flow-card { background: var(--panel); border-color: var(--line); }
+:root[data-theme="dark"] .flow-card.s1 { border-color: #0e9488; } :root[data-theme="dark"] .flow-card.s2 { border-color: #2563eb; }
+:root[data-theme="dark"] .flow-card.s3 { border-color: #4F7CAC; } :root[data-theme="dark"] .flow-card.s4 { border-color: #dc2626; }
+:root[data-theme="dark"] .flow-card .desc { color: #cbd5e1; border-top-color: var(--line); }
+:root[data-theme="dark"] .flow-card .lbl { color: #94a3b8; }
+:root[data-theme="dark"] .finding { color: #e2e8f0; }
+:root[data-theme="dark"] .finding strong { color: #9DB9D8; }
+
+.hero h1 + .hero-cta { margin-top: 28px; }
 
 /* ========== AGENCY GRID ========== */
 .agency-grid {
@@ -486,7 +517,7 @@ body {
   margin-bottom: 4px;
 }
 .agency-card .ag-full {
-  font-size: 0.78rem; color: var(--muted);
+  font-size: 0.85rem; color: var(--muted);
   margin-bottom: 10px;
 }
 .agency-card .ag-role {
@@ -630,7 +661,7 @@ table.standard tr:hover td { background: var(--line-soft); }
 
 .tag {
   display: inline-block; padding: 3px 9px;
-  border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+  border-radius: 999px; font-size: 0.85rem; font-weight: 600;
 }
 .tag-red { background: #FEE2E2; color: var(--danger); }
 .tag-amber { background: var(--accent-soft); color: var(--warning); }
@@ -663,8 +694,8 @@ table.standard tr:hover td { background: var(--line-soft); }
 }
 .method-tech {
   display: inline-block;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.78rem;
+  font-family: "Anuphan","Sarabun",sans-serif; font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
   background: var(--line-soft);
   color: var(--ink-soft);
   padding: 2px 8px; border-radius: 4px;
@@ -681,8 +712,8 @@ table.standard tr:hover td { background: var(--line-soft); }
   background: var(--line-soft);
   border: 1px solid var(--line);
   border-radius: 6px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.78rem;
+  font-family: "Anuphan","Sarabun",sans-serif; font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
   color: var(--ink-soft);
 }
 .tech-badge.lib { background: #FEF3C7; border-color: #FDE68A; color: #92400E; }
@@ -725,14 +756,14 @@ table.standard tr:hover td { background: var(--line-soft); }
   padding: 5px 12px;
   background: var(--line-soft);
   border-radius: 6px;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--ink-soft);
 }
 
 /* ========== FOOTER ========== */
 footer {
-  background: linear-gradient(180deg, #003a69 0%, #0073ce 100%);
+  background: linear-gradient(180deg, #0D2238 0%, #204268 100%);
   color: rgba(255,255,255,0.85);
   padding: 32px 24px;
   margin-top: 40px;
@@ -748,14 +779,14 @@ footer {
 }
 .footer-inner p, .footer-inner li { font-size: 0.85rem; line-height: 1.7; }
 .footer-inner ul { padding-left: 0; list-style: none; margin: 0; }
-.footer-inner a { color: #ffde55; text-decoration: none; }
+.footer-inner a { color: #e8a447; text-decoration: none; }
 .footer-inner a:hover { text-decoration: underline; }
 .footer-bottom {
   max-width: 1320px; margin: 24px auto 0;
   border-top: 1px solid rgba(255,255,255,0.18);
   padding-top: 18px;
   text-align: center;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
 }
 /* ========== RESPONSIVE BREAKPOINTS ========== */
 /* Tablet landscape & smaller laptops */
@@ -792,7 +823,7 @@ footer {
   .timeline::before { left: 22px; }
   .tl-dot { left: 10px; width: 22px; height: 22px; }
   .tl-year { font-size: 1.2rem; }
-  .matrix th, .matrix td { padding: 8px 10px; font-size: 0.82rem; }
+  .matrix th, .matrix td { padding: 8px 10px; font-size: 0.875rem; }
 }
 
 /* Mobile */
@@ -802,8 +833,8 @@ footer {
   .brand-text small { display: none; }
   .hero { padding: 36px 16px 32px; }
   .hero h1 { font-size: 1.5rem; }
-  .hero-tag { font-size: 0.74rem; padding: 5px 10px; }
-  .hero-chip { font-size: 0.72rem; padding: 4px 9px; }
+  .hero-tag { font-size: 0.85rem; padding: 5px 10px; }
+  .hero-chip { font-size: 0.85rem; padding: 4px 9px; }
   .hero-card { padding: 18px; }
   .hero-cta { flex-direction: column; }
   .hero-cta .btn { width: 100%; justify-content: center; }
@@ -816,15 +847,15 @@ footer {
   .footer-inner { grid-template-columns: 1fr; gap: 20px; }
   footer { padding: 24px 14px; }
   .tabs { padding: 0 10px; }
-  .tab { padding: 11px 12px; font-size: 0.82rem; }
-  .matrix th, .matrix td { padding: 7px 8px; font-size: 0.78rem; }
-  table.standard th, table.standard td { padding: 8px 9px; font-size: 0.84rem; }
+  .tab { padding: 11px 12px; font-size: 0.875rem; }
+  .matrix th, .matrix td { padding: 7px 8px; font-size: 0.85rem; }
+  table.standard th, table.standard td { padding: 8px 9px; font-size: 0.875rem; }
   .tl-body { font-size: 0.88rem; padding: 12px 14px; }
   .tl-stats { gap: 8px; }
-  .tl-stat { font-size: 0.78rem; padding: 3px 9px; }
+  .tl-stat { font-size: 0.85rem; padding: 3px 9px; }
   .skill-chip { font-size: 0.75rem; padding: 4px 10px; }
   .badge-row { gap: 6px; }
-  .tech-badge { font-size: 0.72rem; padding: 4px 9px; }
+  .tech-badge { font-size: 0.85rem; padding: 4px 9px; }
 }
 
 /* Small mobile */
@@ -846,18 +877,18 @@ footer {
   padding: 18px 20px; box-shadow: var(--shadow-sm);
 }
 .ops-card h4 { margin: 0 0 2px; font-size: 1.08rem; color: var(--brand); }
-.ops-card .ops-sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 10px; }
+.ops-card .ops-sub { font-size: 0.875rem; color: var(--muted); margin-bottom: 10px; }
 .ops-bar {
   display: flex; height: 14px; border-radius: 7px; overflow: hidden;
   background: var(--line-soft); margin: 10px 0 8px;
 }
 .ops-bar span { display: block; height: 100%; }
-.ops-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--ink-soft); }
+.ops-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.875rem; color: var(--ink-soft); }
 .ops-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
 .ops-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin-top: 12px; }
 .ops-stat { background: var(--line-soft); border-radius: 8px; padding: 8px 6px; text-align: center; }
-.ops-stat b { display: block; font-size: 1.3rem; font-family: "JetBrains Mono", monospace; line-height: 1.3; }
-.ops-stat small { font-size: 0.74rem; color: var(--muted); line-height: 1.4; display: block; }
+.ops-stat b { display: block; font-size: 1.3rem; font-family: "Anuphan","Sarabun",sans-serif; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.ops-stat small { font-size: 0.85rem; color: var(--muted); line-height: 1.4; display: block; }
 
 .qa-item { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 14px; overflow: hidden; background: #fff; box-shadow: var(--shadow-sm); }
 .qa-q {
@@ -865,8 +896,8 @@ footer {
   color: #fff; font-weight: 600; font-size: 0.98rem; display: flex; align-items: baseline; gap: 10px;
 }
 .qa-badge {
-  flex-shrink: 0; background: #ffde55; color: var(--brand); font-weight: 800;
-  font-size: 0.8rem; padding: 2px 9px; border-radius: 20px; font-family: "JetBrains Mono", monospace;
+  flex-shrink: 0; background: #e8a447; color: var(--brand); font-weight: 800;
+  font-size: 0.875rem; padding: 2px 9px; border-radius: 20px; font-family: "Anuphan","Sarabun",sans-serif; font-variant-numeric: tabular-nums;
 }
 .qa-a { padding: 14px 18px 16px; font-size: 0.93rem; }
 .qa-a p { margin: 0 0 10px; }
@@ -882,25 +913,25 @@ footer {
 .qa-a summary:hover { color: var(--brand-2); }
 .qa-list { margin: 0; padding: 4px 18px 12px 32px; }
 .qa-list li { margin-bottom: 6px; font-size: 0.87rem; }
-.qa-meta { display: block; font-size: 0.78rem; color: var(--muted); }
+.qa-meta { display: block; font-size: 0.85rem; color: var(--muted); }
 .qa-why-head { font-weight: 700; color: var(--brand); margin-top: 14px !important; }
 .qa-why { margin: 6px 0 10px; padding-left: 22px; }
 .qa-why li { margin-bottom: 7px; }
 .qa-note {
-  font-size: 0.82rem; color: var(--muted); background: var(--line-soft);
+  font-size: 0.875rem; color: var(--muted); background: var(--line-soft);
   border-left: 3px solid var(--warning); border-radius: 0 8px 8px 0; padding: 8px 12px; margin-top: 10px !important;
 }
 
 /* ========== REGISTER (ตารางรายจุด) ========== */
 .reg-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
 .reg-controls > div { display: flex; flex-direction: column; gap: 3px; }
-.reg-controls label { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+.reg-controls label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
 .reg-controls select, .reg-controls input {
   padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px;
   font-family: inherit; font-size: 0.86rem; background: #fff; color: var(--ink);
 }
 .reg-controls input { min-width: 180px; }
-.reg-count { font-size: 0.84rem; color: var(--muted); margin: 10px 0; }
+.reg-count { font-size: 0.875rem; color: var(--muted); margin: 10px 0; }
 .reg-table { font-size: 0.86rem; }
 .reg-table td, .reg-table th { vertical-align: top; }
 .reg-print-head { text-align: center; margin-bottom: 10px; }
@@ -917,17 +948,17 @@ footer {
 /* ========== MAP CONTROLS & LEGEND ========== */
 .map-controls { display: flex; flex-wrap: wrap; gap: 10px; }
 .map-controls > div { display: flex; flex-direction: column; gap: 3px; }
-.map-controls label { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+.map-controls label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
 .map-controls select {
   padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px;
   font-family: inherit; font-size: 0.86rem; background: #fff; color: var(--ink);
 }
 .map-legend {
   background: rgba(255,255,255,0.95); padding: 10px 12px; border-radius: 8px;
-  box-shadow: 0 1px 4px rgba(15,23,42,0.2); font-size: 0.8rem; line-height: 1.7;
+  box-shadow: 0 1px 4px rgba(15,23,42,0.2); font-size: 0.875rem; line-height: 1.7;
   border: 1px solid var(--line);
 }
-.map-legend .lg-title { font-weight: 700; color: var(--brand); margin-bottom: 4px; font-size: 0.78rem; }
+.map-legend .lg-title { font-weight: 700; color: var(--brand); margin-bottom: 4px; font-size: 0.85rem; }
 .map-legend .lg-row { display: flex; align-items: center; gap: 7px; }
 .map-legend .lg-dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.15); flex-shrink: 0; }
 .map-legend .lg-grad { width: 90px; height: 10px; border-radius: 5px; background: linear-gradient(90deg,#2166ac,#4393c3,#fddbc7,#f4a582,#d6604d,#b2182b); }
@@ -950,12 +981,12 @@ footer {
 }
 .exec-big b {
   display: block; font-size: 1.9rem; font-weight: 800; line-height: 1.4;
-  font-family: "JetBrains Mono", monospace; color: var(--brand);
+  font-family: "Anuphan","Sarabun",sans-serif; font-variant-numeric: tabular-nums; color: var(--brand);
 }
 .exec-big.green { border-top-color: var(--success); } .exec-big.green b { color: var(--success); }
 .exec-big.amber { border-top-color: var(--warning); } .exec-big.amber b { color: var(--warning); }
 .exec-big.red { border-top-color: var(--danger); } .exec-big.red b { color: var(--danger); }
-.exec-big small { display: block; font-size: 0.8rem; color: var(--ink-soft); line-height: 1.55; }
+.exec-big small { display: block; font-size: 0.875rem; color: var(--ink-soft); line-height: 1.55; }
 .exec-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .exec-points li {
   background: #fff; border: 1px solid var(--line); border-radius: 10px;
@@ -970,211 +1001,482 @@ footer {
   .exec-big b { font-size: 1.5rem; }
   #executive .section { border: none; }
 }
+
+/* ============================================================
+   GOV.BKK standard layer — Anuphan headings / Sarabun body
+   (overrides above; token source: gov.bangkok.go.th, 13 Nov 2026)
+   ============================================================ */
+html { scroll-padding-top: 64px; }
+h1, h2, h3, h4, .tab, .btn, .btn-solid, .kpi .val, .kpi .lbl, .exec-big b, .ops-stat b,
+.flow-card .num, .tl-year, .brand-text span, .hs-big b, .profile-name { font-family: "Anuphan", "Sarabun", sans-serif; }
+.container, .topbar-inner, .tabs, .hero-inner { max-width: 1312px; }
+.container { padding: 32px 24px 48px; }
+
+.skip-link { position: absolute; left: -999px; top: 8px; z-index: 200; background: var(--brand-deep); color: #fff;
+  padding: 8px 16px; border-radius: 8px; text-decoration: none; }
+.skip-link:focus { left: 8px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* header 61px; only the tab bar stays sticky (saves vertical space) */
+.topbar { position: static; height: 61px; background: #fff; box-shadow: none; }
+.tabs-wrap { top: 0; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.tab { font-size: 1rem; padding: 14px 18px; color: #475569; }
+.tab:hover { color: var(--brand); }
+.tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+.tl-chart-section { top: 72px; }
+
+/* hero: compact, answer-first */
+.hero { padding: 40px 24px 40px; background: linear-gradient(135deg, var(--brand-deep) 0%, #1B3A5C 55%, var(--brand) 100%); }
+.hero-inner { gap: 48px; }
+@media (min-width: 1025px) { .hero-inner { grid-template-columns: 1.3fr 1fr; } }
+.hero h1 { font-size: clamp(1.9rem, 2vw + 1rem, 2.6rem); line-height: 1.25; margin-bottom: 12px; }
+.hero .lede { font-size: 1.05rem; margin-bottom: 24px; opacity: 0.95; }
+.hero-card { padding: 24px; border-radius: 12px; background: rgba(255,255,255,0.10); }
+.hero-card h3 { text-transform: none; letter-spacing: 0; opacity: 1; font-size: 1.05rem; margin-bottom: 12px; }
+.hero-card h3 small { display: block; font-weight: 400; font-size: 0.875rem; opacity: 0.85; margin-top: 2px; }
+.hs-big { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.hs-big b { font-size: 3rem; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
+.hs-big span { font-size: 1rem; opacity: 0.95; }
+.hs-bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,0.18); margin: 12px 0 16px; }
+.hs-bar span { display: block; height: 100%; }
+.hs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.hs-list li { display: flex; align-items: center; gap: 8px; font-size: 1rem; }
+.hs-list li b { margin-left: auto; font-family: "Anuphan", "Sarabun", sans-serif; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.hs-list i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.btn { min-height: 44px; }
+.btn-primary { background: var(--accent); color: var(--brand-deep); }
+.btn-primary:hover { background: #fff; }
+
+/* cards: radius 12, border #f3f4f6, no shadow */
+.section, .kpi, .flow-card, .ops-card, .exec-big { border-radius: 12px; }
+.section { border: 1px solid var(--card-line); padding: 24px; margin-bottom: 24px; box-shadow: none; }
+.kpi { border: 1px solid var(--card-line); box-shadow: none; padding: 16px 20px; }
+.section-head { margin-bottom: 16px; }
+.section-head h2 { font-size: 1.35rem; line-height: 1.35; color: var(--ink); }
+.section-head .en { display: block; margin: 2px 0 0; font-size: 0.875rem; font-style: normal; font-weight: 400; color: var(--muted); }
+.section-head .sub { font-size: 1rem; color: #475569; margin-top: 6px; }
+
+.kpi-grid.kpi-3 { grid-template-columns: repeat(3, 1fr); margin-bottom: 0; gap: 16px; }
+@media (max-width: 720px) { .kpi-grid.kpi-3 { grid-template-columns: 1fr; } }
+.kpi .lbl { font-size: 0.95rem; text-transform: none; letter-spacing: 0; color: #475569; font-weight: 600; }
+.kpi .val { font-size: 2.25rem; }
+.kpi .hint { font-size: 0.95rem; color: #475569; }
+
+/* executive summary */
+.exec-headline { font-size: 1.15rem; line-height: 1.7; color: var(--ink); background: var(--mint); border-left: 4px solid var(--brand);
+  padding: 16px 20px; border-radius: 8px; margin: 0 0 16px; }
+.exec-headline .exec-note { display: block; margin-top: 6px; font-size: 0.95rem; color: #475569; }
+.exec-big-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.exec-big { text-align: left; padding: 16px 20px; }
+.exec-big b { font-size: 2.6rem; line-height: 1.1; }
+.exec-big small { font-size: 0.95rem; line-height: 1.6; color: #334155; margin-top: 4px; }
+.exec-big small strong { color: var(--ink); }
+.status-guide { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; margin-top: 16px; padding: 12px 16px;
+  background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; font-size: 0.95rem; color: #334155; }
+.status-guide .sg-title { font-weight: 700; color: var(--ink); font-family: "Anuphan", "Sarabun", sans-serif; }
+.status-guide .sg-item { display: inline-flex; align-items: center; gap: 8px; }
+.status-guide i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
+
+.exec-big.grey { border-top-color: #94a3b8; } .exec-big.grey b { color: #475569; }
+.ops-year-grid { grid-template-columns: 1fr; }
+.ops-card .ops-stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+
+/* findings: mint band instead of loud yellow */
+.finding { background: var(--mint); border: 0; border-left: 4px solid var(--brand); border-radius: 8px; color: #1e293b;
+  font-size: 1rem; line-height: 1.7; padding: 12px 16px; margin-bottom: 12px; }
+.finding strong { color: var(--brand-deep); }
+.two-col { gap: 24px; margin-bottom: 24px; }
+.two-col > .section { margin-bottom: 0; }
+.chart-wrap { min-height: 320px; }
+#overview .two-col .chart-wrap { min-height: 460px; }
+.two-col > *, .tl-grid > * { min-width: 0; }
+.brand-logo { width: 44px; font-size: 0.8rem; letter-spacing: 0; }
+
+/* tables: readable numbers, zebra, comfortable rows */
+table.standard { font-size: 1rem; }
+table.standard th { font-family: "Anuphan", "Sarabun", sans-serif; font-weight: 600; color: var(--ink); background: #f1f5f9; }
+table.standard td { padding-top: 10px; padding-bottom: 10px; }
+table.standard tbody tr:nth-child(even) td { background: #fafbfc; }
+table.standard tbody tr:hover td { background: var(--mint); }
+
+/* status note: collapsible */
+details.status-note { background: #fff7e6; border: 1px solid #f3dca8; border-left: 4px solid var(--accent); border-radius: 8px;
+  padding: 0; margin-bottom: 24px; }
+details.status-note summary { cursor: pointer; padding: 12px 16px; font-weight: 600; font-family: "Anuphan", "Sarabun", sans-serif; color: #7c4a03; }
+details.status-note .status-note-body { padding: 0 16px 16px; font-size: 1rem; line-height: 1.7; color: #1e293b; }
+
+footer { background: linear-gradient(180deg, var(--brand-deep) 0%, #0D2238 100%); }
+
+@media (max-width: 720px) {
+  .hero { padding: 24px 16px; }
+  .hero-inner { gap: 24px; }
+  .hs-big b { font-size: 2.4rem; }
+  .container { padding: 24px 16px 40px; }
+  .section { padding: 16px; }
+  .exec-big b { font-size: 2.2rem; }
+  .tab { padding: 12px 14px; font-size: 0.95rem; }
+  .btn { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media print { .skip-link, .tabs-wrap, .hero-cta { display: none !important; } details.status-note { display: block; } }
+
+/* ========== ADMIN SHELL (style after BMA-travel-time-dashboard-TH: sidebar + top bar + dark mode) ========== */
+:root { --sb-w: 248px; --tb-h: 64px; --d-card: #FFFFFF; }
+.app-shell { display: grid; grid-template-columns: var(--sb-w) minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns .2s ease; }
+.app-shell.sb-collapsed { --sb-w: 76px; }
+.app-main { min-width: 0; }
+.sidebar { position: sticky; top: 0; height: 100vh; z-index: 60; display: flex; flex-direction: column; background: #fff; border-right: 1px solid var(--line); overflow: hidden; }
+.sb-head { display: flex; align-items: center; gap: 12px; padding: 16px; min-height: var(--tb-h); border-bottom: 1px solid var(--line-soft); }
+.sb-head .brand-logo { flex: none; }
+.sb-brand-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.sb-brand-text b { font-family: "Anuphan", sans-serif; font-size: 1rem; color: var(--ink); }
+.sb-brand-text small { color: var(--muted); font-size: .85rem; }
+.sb-close { display: none; margin-left: auto; background: none; border: 0; font-size: 1.2rem; color: var(--steel); min-width: 44px; min-height: 44px; cursor: pointer; }
+.sb-nav { display: flex; flex-direction: column; gap: 4px; padding: 12px; flex: 1; overflow-y: auto; }
+.sb-nav .tab { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 14px; border: 0; border-radius: 12px; background: transparent; color: var(--steel); font: 600 1rem/1.3 "Sarabun", sans-serif; text-align: left; cursor: pointer; border-bottom: 0; white-space: nowrap; }
+.sb-nav .tab .ico { width: 24px; text-align: center; font-size: 1.15rem; flex: none; }
+.sb-nav .tab:hover { background: var(--mint); color: var(--brand-deep); }
+.sb-nav .tab.active { background: var(--brand); color: #fff; }
+.sb-foot { padding: 12px 16px; border-top: 1px solid var(--line-soft); display: flex; flex-direction: column; gap: 8px; color: var(--muted); font-size: .85rem; }
+.sb-collapse { min-height: 44px; border: 1px solid var(--line); background: transparent; color: var(--steel); border-radius: 8px; font: 600 .9rem "Sarabun", sans-serif; cursor: pointer; }
+.app-shell.sb-collapsed .sb-brand-text, .app-shell.sb-collapsed .sb-nav .lbl, .app-shell.sb-collapsed .sb-foot span { display: none; }
+.app-shell.sb-collapsed .sb-collapse { font-size: 0; } .app-shell.sb-collapsed .sb-collapse::before { content: "⇔"; font-size: 1rem; }
+.app-shell.sb-collapsed .sb-nav .tab { justify-content: center; padding: 10px 0; }
+.app-shell.sb-collapsed .sb-head { justify-content: center; padding: 16px 0; }
+.sb-backdrop { display: none; }
+/* top bar inside content */
+.topbar { position: sticky; top: 0; z-index: 50; height: var(--tb-h); display: flex; align-items: center; gap: 16px; padding: 0 24px; background: var(--panel); border-bottom: 1px solid var(--line); box-shadow: none; backdrop-filter: none; }
+.tb-title { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.tb-title h2 { margin: 0; font: 700 1.35rem/1.25 "Anuphan", sans-serif; color: var(--ink); }
+.tb-title small { color: var(--muted); font-size: .9rem; }
+.tb-actions { margin-left: auto; display: flex; gap: 8px; }
+.util-btn, .menu-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--steel); font-size: 1.15rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.util-btn:hover { background: var(--mint); color: var(--brand-deep); }
+.menu-btn { display: none; border-radius: 12px; }
+.hero { border-radius: 0; }
+.container, .hero-inner { max-width: 1312px; }
+.tl-chart-section { top: var(--tb-h); }
+@media (min-width: 768px) and (max-width: 1199px) { .app-shell { --sb-w: 76px; } .app-shell .sb-brand-text, .app-shell .sb-nav .lbl, .app-shell .sb-foot, .app-shell .sb-collapse { display: none; } .app-shell .sb-nav .tab { justify-content: center; padding: 10px 0; } .app-shell .sb-head { justify-content: center; padding: 16px 0; } }
+@media (max-width: 767px) {
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: fixed; left: 0; top: 0; width: min(300px, 86vw); transform: translateX(-100%); transition: transform .2s ease; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+  .app-shell.sb-open .sidebar { transform: none; }
+  .app-shell.sb-open .sb-backdrop { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 55; }
+  .sb-close, .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+  .topbar { padding: 0 14px; } .tb-title h2 { font-size: 1.1rem; } .tb-title small { display: none; }
+}
+@media print { .sidebar, .topbar, .sb-backdrop { display: none !important; } .app-shell { display: block; } }
+
+.table-scroll { max-width: 100%; overflow-x: auto; }
+@media (max-width: 767px) { table.standard { display: block; max-width: 100%; overflow-x: auto; } } .section, .tab-panel, .container { min-width: 0; max-width: 100%; }
+
+
+/* ========== JOURNEY (Timeline ตามภาพ) ========== */
+.journey-lead { font-size: 1.1rem; margin: 0 0 20px; padding: 14px 18px; border-left: 4px solid #204268; background: #EAF0F6; border-radius: 8px; }
+.journey-lead b { color: #204268; font-variant-numeric: tabular-nums; }
+.j-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; position: relative; }
+.j-step { position: relative; background: var(--panel); border: 1px solid var(--line); border-top: 6px solid var(--c); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.j-step:not(:last-child)::after { content: "›"; position: absolute; right: -14px; top: 34px; width: 12px; font-size: 1.8rem; line-height: 1; color: var(--c); z-index: 2; }
+.j-no { display: flex; align-items: center; gap: 10px; }
+.j-no i { font-style: normal; width: 34px; height: 34px; border-radius: 50%; background: var(--c); color: #fff; font: 700 1.05rem "Anuphan", sans-serif; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.j-no span { font-weight: 700; color: var(--c); }
+.j-step h3 { margin: 0; font: 600 1.05rem/1.35 "Anuphan", sans-serif; min-height: 2.8em; }
+.j-val { font: 700 2.4rem/1.1 "Anuphan", sans-serif; color: var(--c); font-variant-numeric: tabular-nums; }
+.j-val small { display: block; font: 500 .9rem/1.4 "Sarabun", sans-serif; color: var(--muted); }
+.j-step ul { margin: 4px 0 0; padding-left: 18px; color: var(--steel); font-size: .95rem; line-height: 1.55; }
+.j-step li::marker { color: var(--c); }
+.j-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.j-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
+.j-card h3 { margin: 0 0 10px; font: 600 1rem/1.35 "Anuphan", sans-serif; }
+.j-h3b { margin-top: 18px !important; }
+.j-bar { display: flex; height: 40px; border-radius: 8px; overflow: hidden; margin: 6px 0; }
+.j-bar span { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 2px; }
+.j-legend { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; font-size: .95rem; }
+.j-legend div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.j-legend i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.j-legend b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.j-legend em { font-style: normal; color: var(--muted); font-size: .85rem; flex-basis: 100%; padding-left: 20px; }
+.j-wf { display: flex; flex-direction: column; gap: 10px; }
+.j-wf-row { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 4px 10px; align-items: center; }
+.j-wf-row .nm { grid-column: 1 / -1; font-size: .92rem; color: var(--steel); }
+.j-wf-track { position: relative; height: 26px; background: var(--line-soft); border-radius: 6px; overflow: hidden; }
+.j-wf-track span { position: absolute; top: 0; bottom: 0; border-radius: 6px; }
+.j-wf-row b { text-align: right; font: 700 1.1rem "Anuphan", sans-serif; font-variant-numeric: tabular-nums; }
+.j-note { margin: 10px 0 0; font-size: .9rem; color: var(--muted); }
+.j-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.j-tile { border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 8px; padding: 8px 10px; }
+.j-tile b { display: block; font: 700 1.5rem "Anuphan", sans-serif; color: var(--c); font-variant-numeric: tabular-nums; }
+.j-tile span { font-size: .8rem; color: var(--muted); }
+.j-goal { margin: 8px 0 16px; padding: 14px 18px; border-radius: 12px; background: #EAF0F6; font-weight: 600; color: #204268; }
+
+/* JOURNEY · วิธีคัดกรอง (ขั้น 1) */
+.j-screen { background: var(--panel); border: 1px solid var(--line); border-left: 6px solid #0e9488; border-radius: 12px; padding: 16px 18px; margin: 0 0 24px; }
+.j-screen-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.j-screen-head h3 { margin: 0; font: 600 1.1rem/1.35 "Anuphan", sans-serif; }
+.j-screen-tag { background: #0e9488; color: #fff; font: 600 .8rem "Anuphan", sans-serif; padding: 3px 10px; border-radius: 999px; }
+.j-flow { display: grid; grid-template-columns: minmax(0,1.1fr) auto minmax(0,1.3fr) auto minmax(0,1fr) auto minmax(0,1.5fr); gap: 8px; align-items: stretch; }
+.j-node { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 4px; background: var(--paper); min-width: 0; }
+.j-node small { color: var(--muted); font-size: .82rem; }
+.j-node b { font: 700 1.6rem/1.15 "Anuphan", sans-serif; font-variant-numeric: tabular-nums; }
+.j-node span { font-size: .88rem; color: var(--steel); }
+.j-node strong { font: 700 1.05rem/1.35 "Anuphan", sans-serif; color: #0e9488; }
+.j-node.n-tool { border: 2px solid #0e9488; background: #E6F5F3; }
+.j-node.n-total b { color: #0e9488; }
+.j-src { margin: 2px 0 0; padding-left: 18px; font-size: .95rem; line-height: 1.6; }
+.j-src li::marker { color: #0e9488; }
+.j-arrow { align-self: center; font-size: 1.5rem; color: #0e9488; font-weight: 700; }
+.j-outs { display: grid; grid-template-rows: 1fr 1fr; gap: 8px; min-width: 0; }
+.j-node.n-qw { border-left: 5px solid #e8a447; }
+.j-node.n-qw b { color: #b8741a; }
+.j-node.n-next { border-left: 5px solid #2563eb; }
+.j-node.n-next b { color: #2563eb; }
+.j-mini { height: 8px; border-radius: 4px; background: var(--line-soft); overflow: hidden; margin: 2px 0; }
+.j-mini span { display: block; height: 100%; background: #e8a447; border-radius: 4px; }
+.j-screen-note { margin: 12px 0 0; padding: 10px 14px; border-radius: 8px; background: #EAF0F6; color: #204268; font-weight: 600; }
+@media (max-width: 1199px) { .j-flow { grid-template-columns: 1fr; } .j-arrow { transform: rotate(90deg); justify-self: center; } }
+:root[data-theme="dark"] .j-node.n-tool { background: #0F2B2A; }
+:root[data-theme="dark"] .j-node strong, :root[data-theme="dark"] .j-node.n-total b { color: #5EC9BD; }
+:root[data-theme="dark"] .j-node.n-qw b { color: #F2B866; }
+:root[data-theme="dark"] .j-node.n-next b { color: #7FA9F5; }
+:root[data-theme="dark"] .j-screen-note { background: #16263A; color: #9DB9D8; }
+@media (max-width: 767px) { .j-step:not(:last-child)::after { display: none; } .j-val { font-size: 2rem; } }
+:root[data-theme="dark"] .j-step, :root[data-theme="dark"] .j-card { background: var(--panel); }
+:root[data-theme="dark"] .journey-lead, :root[data-theme="dark"] .j-goal { background: #16263A; color: var(--ink); }
+:root[data-theme="dark"] .j-goal, :root[data-theme="dark"] .journey-lead b { color: #9DB9D8; }
+:root[data-theme="dark"] .j-step[style*="--c:#204268"] { --c: #6F9BCB !important; }
+
+/* ========== DARK MODE ========== */
+:root[data-theme="dark"] {
+  --ink: #E6EDE9; --ink-soft: #CBD5D1; --steel: #B8C4BF; --muted: #93A39C;
+  --line: #26364A; --line-soft: #1B2A3B; --card-line: #26364A; --paper: #0B1622; --panel: #111F2E; --mint: #14263A;
+  --brand: #6F9BCB; --brand-deep: #14304D; --accent-soft: #2B2412; --warning: #E8A447; color-scheme: dark;
+}
+:root[data-theme="dark"] body { background: var(--paper); color: var(--ink); }
+:root[data-theme="dark"] .sidebar, :root[data-theme="dark"] .topbar { background: var(--panel); }
+:root[data-theme="dark"] .sb-nav .tab.active { background: #2A5A8C; color: #fff; }
+:root[data-theme="dark"] .section, :root[data-theme="dark"] .ops-card, :root[data-theme="dark"] .qa-item, :root[data-theme="dark"] .exec-big, :root[data-theme="dark"] .kpi,
+:root[data-theme="dark"] select, :root[data-theme="dark"] input, :root[data-theme="dark"] .status-guide, :root[data-theme="dark"] .util-btn, :root[data-theme="dark"] .menu-btn { background: var(--panel); color: var(--ink); border-color: var(--line); }
+:root[data-theme="dark"] .exec-headline { background: var(--mint); color: var(--ink); }
+:root[data-theme="dark"] details.status-note { background: #2B2412; border-color: #5b4a1f; color: var(--ink); }
+:root[data-theme="dark"] table th { background: #14263A; color: var(--ink); }
+:root[data-theme="dark"] table td { border-color: var(--line); }
+:root[data-theme="dark"] a { color: #9DB9D8; }
+:root[data-theme="dark"] .btn-primary { color: #1b1300; }
+:root[data-theme="dark"] .tab { color: var(--steel); }
+:root[data-theme="dark"] .section-head .sub, :root[data-theme="dark"] .kpi .lbl, :root[data-theme="dark"] .kpi .hint, :root[data-theme="dark"] .exec-headline .exec-note, :root[data-theme="dark"] .exec-big small, :root[data-theme="dark"] .status-guide, :root[data-theme="dark"] .exec-big.grey b { color: var(--steel); }
+:root[data-theme="dark"] .finding, :root[data-theme="dark"] details.status-note .status-note-body, :root[data-theme="dark"] .exec-big small strong { color: var(--ink); }
+:root[data-theme="dark"] .hero-card, :root[data-theme="dark"] .hero { color: #fff; }
+.hero[hidden] { display: none; }
+:root[data-theme="dark"] .leaflet-container { filter: brightness(.82) contrast(1.05); }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">ข้ามไปยังเนื้อหา</a>
 
-<!-- ========== TOP BAR ========== -->
-<div class="topbar">
-  <div class="topbar-inner">
-    <div class="brand-mark">
-      <div class="brand-logo">BMA</div>
-      <div class="brand-text">
-        <span>BMA Congestion Analysis</span>
-        <small>Statistics &amp; Research · FY 2566–2568</small>
-      </div>
-    </div>
-    <nav class="top-nav">
-      <a href="#overview" data-jump="overview">Overview</a>
-      <a href="#timeline" data-jump="timeline">Timeline</a>
-      <a href="#spatial" data-jump="spatial">Spatial</a>
-      <a href="#hotspots" data-jump="hotspots">Hotspots</a>
-      <a href="#status" data-jump="status">Status</a>
-      <a href="#agencies" data-jump="agencies">Agencies</a>
-      <a href="#methodology" data-jump="methodology">Methodology</a>
-      <a href="#about" data-jump="about">About</a>
-    </nav>
+<div class="app-shell" id="appShell">
+<aside class="sidebar" id="sidebar" aria-label="เมนูหลัก">
+  <div class="sb-head">
+    <div class="brand-logo">BMA</div>
+    <div class="sb-brand-text"><b>จุดปัญหาจราจร กทม.</b><small>กลุ่มงานสถิติและวิจัย สจส.</small></div>
+    <button class="sb-close" id="sbClose" aria-label="ปิดเมนู" type="button">✕</button>
   </div>
-</div>
+  <nav class="sb-nav" role="tablist" aria-label="ส่วนต่าง ๆ ของแดชบอร์ด">
+    <button class="tab active" data-tab="overview" role="tab" aria-selected="true"><span class="ico">▦</span><span class="lbl">ภาพรวม</span></button>
+    <button class="tab" data-tab="timeline" role="tab" aria-selected="false"><span class="ico">⏱</span><span class="lbl">ลำดับเหตุการณ์</span></button>
+    <button class="tab" data-tab="spatial" role="tab" aria-selected="false"><span class="ico">◎</span><span class="lbl">แผนที่</span></button>
+    <button class="tab" data-tab="hotspots" role="tab" aria-selected="false"><span class="ico">↻</span><span class="lbl">จุดที่เกิดซ้ำ</span></button>
+    <button class="tab" data-tab="status" role="tab" aria-selected="false"><span class="ico">✔</span><span class="lbl">สถานะรายจุด</span></button>
+    <button class="tab" data-tab="agencies" role="tab" aria-selected="false"><span class="ico">⌂</span><span class="lbl">หน่วยงาน</span></button>
+    <button class="tab" data-tab="methodology" role="tab" aria-selected="false"><span class="ico">ƒ</span><span class="lbl">ระเบียบวิธี</span></button>
+    <button class="tab" data-tab="about" role="tab" aria-selected="false"><span class="ico">ⓘ</span><span class="lbl">ผู้จัดทำ</span></button>
+  </nav>
+  <div class="sb-foot"><span>© Prapawadee_W.</span><button class="sb-collapse" id="sbCollapse" type="button" aria-label="ย่อ/ขยายเมนู" aria-pressed="false">⇔ ย่อเมนู</button></div>
+</aside>
+<div class="sb-backdrop" id="sbBackdrop"></div>
+<div class="app-main">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="เปิดเมนู">☰</button>
+  <div class="tb-title"><h2 id="tbTitle">ภาพรวม</h2><small>ปีงบประมาณ 2566–2568 · สถานะล่าสุดของจุดปัญหา</small></div>
+  <div class="tb-actions no-print">
+    <button class="util-btn" id="themeBtn" type="button" aria-label="สลับโหมดมืด/สว่าง" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+    <button class="util-btn" id="printBtn" type="button" aria-label="พิมพ์หน้านี้"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg></button>
+  </div>
+</header>
 
 <!-- ========== HERO ========== -->
 <section class="hero">
   <div class="hero-inner">
     <div>
-      <div class="hero-tag">
-        <span class="hero-tag-dot"></span>
-        Portfolio Project · Data Analytics for Public Sector
-      </div>
-      <h1>
-        วิเคราะห์จุดปัญหา<span class="accent">จราจรติดขัด</span><br/>
-        กรุงเทพมหานคร พ.ศ. 2566–2568
-      </h1>
-      <p class="lede">
-        วิเคราะห์ข้อมูลจุดปัญหาจราจรเชิงพื้นที่ (Spatial Analytics)
-        เพื่อสนับสนุนการตัดสินใจเชิงนโยบายของกรุงเทพมหานคร ปี 2566–ปี 2568
-      </p>
-      <div class="hero-meta">
-        <span class="hero-chip">50 เขต · 6 กลุ่มเขต</span>
-        <span class="hero-chip">เกณฑ์จับคู่พิกัด 250 ม. · Spatial threshold</span>
-        <span class="hero-chip">ความร่วมมือหลายหน่วยงาน · Multi-agency</span>
-      </div>
+      <div class="hero-tag"><span class="hero-tag-dot"></span>แดชบอร์ดติดตามผลการแก้ไขจุดปัญหาจราจร · ปีงบประมาณ 2566–2568</div>
+      <h1>การดำเนินงานแก้ไขจุดปัญหา<span class="accent">จราจรติดขัด</span><br/>กรุงเทพมหานคร</h1>
       <div class="hero-cta">
-        <a href="#timeline" data-jump="timeline" class="btn btn-primary">ดู Timeline เรื่องราว →</a>
-        <a href="#methodology" data-jump="methodology" class="btn btn-outline">Methodology</a>
+        <a href="#status" data-jump="status" class="btn btn-primary">ดูสถานะรายจุด →</a>
+        <a href="#spatial" data-jump="spatial" class="btn btn-outline">ดูแผนที่</a>
       </div>
     </div>
-    <div class="hero-card">
-      <h3>Analyst Profile</h3>
-      <div class="profile-mini">
-        <div class="profile-avatar">PW</div>
-        <div>
-          <div class="profile-name">© Prapawadee W.</div>
-          <div class="profile-role">Professional-Level Statistician</div>
-        </div>
-      </div>
-      <div class="hero-stat-list">
-        <div class="hero-stat-row"><span class="label">FY 2566 (2023) — จุดรวบรวมทั้งหมด</span><span class="val" id="heroK1">266</span></div>
-        <div class="hero-stat-row"><span class="label">FY 2567 (2024) — ผ่านการคัดกรอง TE</span><span class="val" id="heroK2">127</span></div>
-        <div class="hero-stat-row"><span class="label">FY 2568 (2025) — เน้นพื้นที่ กทม.</span><span class="val" id="heroK3">77</span></div>
-        <div class="hero-stat-row"><span class="label">จุดปัญหาซ้ำทั้ง 3 ปี (ตามพิกัด)</span><span class="val" id="heroK4">23</span></div>
-      </div>
+    <div class="hero-card" aria-live="polite">
+      <h3>สถานะล่าสุดของจุดปัญหา <small>จุดของ กทม. ที่ติดตามผลแล้ว</small></h3>
+      <div id="heroStatus"><div class="hs-big"><b>…</b><span>กำลังโหลดข้อมูล</span></div></div>
       <div class="hero-asof" id="dataAsOf"></div>
     </div>
   </div>
 </section>
 
-<!-- ========== TABS ========== -->
-<div class="tabs-wrap">
-  <div class="tabs" role="tablist" aria-label="ส่วนต่าง ๆ ของแดชบอร์ด">
-    <button class="tab active" data-tab="overview" role="tab" aria-selected="true">ภาพรวม · Overview</button>
-    <button class="tab" data-tab="timeline" role="tab" aria-selected="false">Timeline</button>
-    <button class="tab" data-tab="spatial" role="tab" aria-selected="false">เชิงพื้นที่ · Spatial</button>
-    <button class="tab" data-tab="hotspots" role="tab" aria-selected="false">จุดปัญหาซ้ำ · Hotspots</button>
-    <button class="tab" data-tab="status" role="tab" aria-selected="false">สถานะ · Status</button>
-    <button class="tab" data-tab="agencies" role="tab" aria-selected="false">หน่วยงาน · Agencies</button>
-    <button class="tab" data-tab="methodology" role="tab" aria-selected="false">ระเบียบวิธี · Methodology</button>
-    <button class="tab" data-tab="about" role="tab" aria-selected="false">เกี่ยวกับผู้จัดทำ · About</button>
-  </div>
-</div>
-
-<main class="container">
+<main class="container" id="main">
 
   <!-- ========== TAB: OVERVIEW ========== -->
   <section class="tab-panel active" id="overview">
 
-    <!-- ===== EXECUTIVE SUMMARY (top block) ===== -->
+    <!-- 1) บทสรุปผู้บริหาร — คำตอบก่อน -->
     <div class="section" id="execSummary">
       <div class="section-head">
         <div>
-          <h2>บทสรุปผู้บริหาร<span class="en">Executive Summary — FY2567 (2024) &amp; FY2568 (2025)</span></h2>
-          <div class="sub">ผลการดำเนินงานแก้ไขจุดปัญหาจราจร 2 ปีงบประมาณ — สรุปในหน้าเดียว</div>
+          <h2>บทสรุปผู้บริหาร<span class="en">Executive Summary — Latest Status of All Problem Points</span></h2>
         </div>
       </div>
       <p class="exec-headline" id="execHeadline"></p>
       <div class="exec-big-grid" id="execBigCards"></div>
-      <ul class="exec-points" id="execPoints"></ul>
-    </div>
-
-    <div class="kpi-grid">
-      <div class="kpi"><div class="lbl">FY 2566 (2023) — จุดรวบรวมทั้งหมด</div><div class="val" id="kpi66">266</div><div class="hint">รวบรวมจากเรื่องร้องเรียน · บช.น. · สำนักงานเขต</div></div>
-      <div class="kpi success"><div class="lbl">FY 2567 (2024) — ผ่านการคัดกรอง</div><div class="val" id="kpi67">127</div><div class="hint">คัดกรองด้วยหลักวิศวกรรมจราจร (Traffic Engineering: TE) ร่วมกับ สจส. และ OTP</div></div>
-      <div class="kpi success"><div class="lbl">FY 2568 (2025) — เน้นพื้นที่ กทม.</div><div class="val" id="kpi68">77</div><div class="hint">วิเคราะห์ TE เพิ่มเติม เน้นจุดในพื้นที่รับผิดชอบของ กทม. โดยตรง</div></div>
-      <div class="kpi success"><div class="lbl">จำนวนจุดที่ดำเนินการแล้ว</div><div class="val" id="kpiDoneRate">–</div><div class="hint" id="kpiDoneRateHint">นับรวมปี 2566–2568 · ตำแหน่งซ้ำนับเป็น 1 จุด</div></div>
-      <div class="kpi danger"><div class="lbl">จุดปัญหาซ้ำทั้ง 3 ปี</div><div class="val" id="kpiPers">–</div><div class="hint">ปรากฏในบัญชีจุดปัญหาทุกปี ตามพิกัด (ระยะจับคู่ ≤ 250 ม.)</div></div>
-      <div class="kpi warning"><div class="lbl">แนวถนนปัญหาต่อเนื่อง</div><div class="val" id="kpiCorr">–</div><div class="hint">จัดกลุ่มเชิงพื้นที่ด้วยเทคนิค DBSCAN — พบต่อเนื่องครบ 3 ปี</div></div>
-    </div>
-
-    <div class="section">
-      <div class="section-head">
-        <div>
-          <h2>เรื่องราวข้อมูลทั้ง 3 ปี<span class="en">The 3-year Data Story</span></h2>
-          <div class="sub">การเปลี่ยนแปลงของ inventory จาก "การร้องเรียน" → "กรอง Traffic Engineering" → "เน้นพื้นที่ กทม."</div>
-        </div>
+      <div class="status-guide" role="note" aria-label="วิธีอ่านสถานะ">
+        <span class="sg-title">วิธีอ่านสถานะ</span>
+        <span class="sg-item"><i style="background:var(--success)"></i><b>เสร็จสิ้น</b> ความคืบหน้า 100%</span>
+        <span class="sg-item"><i style="background:var(--accent)"></i><b>กำลังดำเนินการ</b> 1–99%</span>
+        <span class="sg-item"><i style="background:var(--danger)"></i><b>ติดปัญหาอุปสรรค</b> 0%</span>
+        <span class="sg-item"><i style="background:#94a3b8"></i><b>นอกอำนาจ กทม.</b> ไม่นำมาคิดร้อยละ</span>
       </div>
-      <div class="flow">
-        <div class="flow-card y66">
-          <div class="num">266</div>
-          <div class="lbl">FY 2566 (2023) · รวบรวมจุดปัญหา</div>
-          <div class="desc">รวบรวมจาก<strong>เรื่องร้องเรียน · บช.น. · สำนักงานเขต</strong> ครอบคลุมทั้งพื้นที่ กทม. และหน่วยงานภายนอก</div>
-        </div>
-        <div class="flow-arrow">→</div>
-        <div class="flow-card y67">
-          <div class="num">127</div>
-          <div class="lbl">FY 2567 (2024) · ผ่านการคัดกรอง TE</div>
-          <div class="desc">คัดกรองด้วยหลัก<strong>วิศวกรรมจราจร (Traffic Engineering)</strong> โดยความร่วมมือของ <strong>สจส. และ OTP</strong> ครอบคลุมทั้งพื้นที่ กทม. และนอกอำนาจ กทม.</div>
-        </div>
-        <div class="flow-arrow">→</div>
-        <div class="flow-card y68">
-          <div class="num">77</div>
-          <div class="lbl">FY 2568 (2025) · เน้นพื้นที่ กทม.</div>
-          <div class="desc">วิเคราะห์ Traffic Engineering <strong>เพิ่มเติม</strong> เน้น<strong>พื้นที่รับผิดชอบของ กทม.</strong></div>
-        </div>
-      </div>
-      <p class="qa-note" style="margin-top:14px;">
-        หมายเหตุ: จำนวนจุดที่ลดลง (266 → 127 → 77) เกิดจาก<strong>การปรับขอบเขตการวิเคราะห์ให้แคบลง</strong> (scope refinement)
-        ตามเกณฑ์วิศวกรรมจราจรและพื้นที่รับผิดชอบ — <strong>ไม่ได้</strong>หมายความว่าจำนวนจุดปัญหาจราจรในภาพรวมลดลง
-      </p>
     </div>
 
+    <!-- 2) ผลงานแยกปี -->
     <!-- ========== OPS SUMMARY FY2567-2568 ========== -->
     <div class="section" id="opsSummary">
       <div class="section-head">
         <div>
-          <h2>สรุปผลการดำเนินงาน ปีงบประมาณ 2567–2568 (2024–2025)<span class="en">Implementation Summary — FY2567 (2024) &amp; FY2568 (2025)</span></h2>
-          <div class="sub">"ดำเนินการแล้ว" หมายถึงจุดที่มีความคืบหน้าอย่างน้อย 1 มาตรการ (แม้อาจยังไม่ครบทุกมาตรการ) · นับจากความคืบหน้า (progress) ของแต่ละจุด</div>
+          <h2>สถานะล่าสุดของจุดปัญหาทั้งหมด<span class="en">Latest Status of All Problem Points</span></h2>
+          <div class="sub">ใช้สถานะของปีงบประมาณล่าสุดที่จุดนั้นปรากฏในบัญชี · ฐานคิดร้อยละ = จุดของ กทม. ที่ติดตามผลแล้วเท่านั้น</div>
         </div>
       </div>
       <div class="ops-year-grid" id="opsYearCards"></div>
       <div id="opsQA"></div>
     </div>
 
-    <div class="two-col">
-      <div class="section">
-        <div class="section-head"><div><h2>การกระจายจุดตามโซน (FY 2568)<span class="en">Zone Distribution</span></h2></div></div>
-        <div class="chart-wrap"><canvas id="zoneChart" role="img" aria-label="แผนภูมิแท่ง: การกระจายจุดปัญหาตามกลุ่มเขต ปีงบประมาณ 2568"></canvas></div>
-      </div>
-      <div class="section">
-        <div class="section-head"><div><h2>แนวโน้ม inventory<span class="en">Inventory Trend</span></h2></div></div>
-        <div class="chart-wrap"><canvas id="trendChart" role="img" aria-label="แผนภูมิเส้น: แนวโน้มจำนวนจุดปัญหา ปีงบประมาณ 2566–2568"></canvas></div>
-      </div>
-    </div>
 
+    <!-- 5) ที่มาของตัวเลข (สอดคล้องกับภาพ Timeline ส.ค. 2565 – ก.ย. 2568) -->
     <div class="section">
       <div class="section-head">
         <div>
-          <h2>ข้อค้นพบเชิงนโยบาย<span class="en">Key Policy Findings</span></h2>
+          <h2>ที่มาของตัวเลข: จากข้อมูลสู่กระบวนการดำเนินงาน<span class="en">The Data Story · Aug 2022 – Sep 2025</span></h2>
+          <div class="sub">4 ขั้นตอนตาม Timeline: รวบรวมและคัดกรอง → วิเคราะห์ร่วม สนข. → ดำเนินการแก้ไขและขยายผล → สรุปผล</div>
         </div>
       </div>
+      <div class="flow flow-4">
+        <div class="flow-card s1">
+          <div class="step">01 · สิงหาคม 2565</div>
+          <div class="num">266</div>
+          <div class="lbl">จุดปัญหาที่รวบรวมทั้งหมด</div>
+          <div class="desc">รวบรวมจาก<strong>สำนักงานเขต · บช.น. · เรื่องร้องเรียน</strong> คัดกรองด้วย <strong>Google Maps Typical Traffic</strong> · แก้แบบ Quick Win ได้ <strong>14 จุด</strong></div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-card s2">
+          <div class="step">02 · ปี 2566</div>
+          <div class="num">127</div>
+          <div class="lbl">จุดที่มีแนวทาง Traffic Engineering</div>
+          <div class="desc">วิเคราะห์ร่วมกับ <strong>สนข.</strong> ด้วยระบบ <strong>S-Model</strong> (สจส. 66 + สนข. 61) · พื้นที่ <strong>กทม. 99 จุด</strong> / หน่วยงานอื่น 28 จุด</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-card s3">
+          <div class="step">03 · ปี 2567 – 2568</div>
+          <div class="num">125</div>
+          <div class="lbl">จุดในพื้นที่ กทม. ที่มีแนวทางแก้ไข</div>
+          <div class="desc">กทม. ทยอยแก้ไขตามรูปแบบ สนข. 99 จุด · สจส. วิเคราะห์เพิ่ม <strong>+21</strong> จุด (ปี 2567) · ประสาน Corridor พระรามที่ 1 <strong>+5</strong> จุด</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-card s4">
+          <div class="step">04 · กันยายน 2568</div>
+          <div class="num">107</div>
+          <div class="lbl">แล้วเสร็จ (จาก 125 จุด)</div>
+          <div class="desc">อยู่ระหว่างดำเนินการ <strong>12 จุด</strong> · ติดปัญหาอุปสรรค <strong>6 จุด</strong> (งานก่อสร้างและกายภาพถนน)</div>
+        </div>
+      </div>
+      <p class="qa-note" style="margin-top:14px;">
+        หมายเหตุ: จำนวนจุดที่ลดลงจาก 266 เป็น 127 เกิดจาก<strong>การคัดกรองและปรับขอบเขตการวิเคราะห์ตามเกณฑ์วิศวกรรมจราจร</strong>
+        — <strong>ไม่ได้</strong>หมายความว่าจำนวนจุดปัญหาจราจรในภาพรวมลดลง · ตัวเลข 107 / 12 / 6 เป็นสถานะ ณ ก.ย. 2568 ตามภาพ Timeline
+        ส่วนตัวเลขสถานะล่าสุดในแท็บ "สถานะรายจุด" คำนวณจากฐานข้อมูล ณ 14 ก.ค. 2569 จึงอาจต่างกัน
+      </p>
+    </div>
+
+    <!-- 4) กลุ่มเขต + ข้อค้นพบ -->
+    <div class="two-col">
+      <div class="section">
+        <div class="section-head"><div>
+          <h2>จุดปัญหาปี 2568 แยกตามกลุ่มเขต<span class="en">Zone Distribution — FY2568</span></h2>
+          <div class="sub">จำนวนจุด (และร้อยละของทั้งหมด) เรียงจากมากไปน้อย</div>
+        </div></div>
+        <div class="chart-wrap"><canvas id="zoneChart" role="img" aria-label="แผนภูมิแท่งแนวนอน: จำนวนจุดปัญหาปีงบประมาณ 2568 แยกตามกลุ่มเขต เรียงจากมากไปน้อย"></canvas></div>
+      </div>
+      <div class="section">
+        <div class="section-head"><div>
+          <h2>ข้อค้นพบเชิงนโยบาย<span class="en">Key Policy Findings</span></h2>
+        </div></div>
       <div class="finding">
-        <strong>1. การกรองข้อมูลอย่างเป็นระบบ</strong> — จากการร้องเรียน 266 จุด เหลือ 127 จุดที่ตรงกับขอบเขต Traffic Engineering
-        และ 77 จุดที่อยู่ในพื้นที่รับผิดชอบ กทม. โดยตรง สะท้อนกระบวนการ refine inventory ที่ขับเคลื่อนด้วยข้อมูล
+        <strong>1. คัดกรองอย่างเป็นระบบ — 266 → 127 → 125 จุด</strong> รวบรวม 266 จุด (ส.ค. 2565) คัดกรองด้วย Google Maps Typical Traffic
+        วิเคราะห์ร่วม สนข. ได้ <strong>127 จุด</strong>ที่มีแนวทาง Traffic Engineering (กทม. 99 / หน่วยงานอื่น 28)
+        แล้วขยายผลในพื้นที่ กทม. เป็น <strong>125 จุด</strong> (99 + 21 + 5) — จำนวนที่ลดลงมาจากการคัดกรองตามเกณฑ์
+        <strong>ไม่ได้</strong>หมายความว่าปัญหาจราจรลดลง
       </div>
       <div class="finding">
-        <strong>2. จุดปัญหาซ้ำต่อเนื่อง 3 ปี — <span id="findPers">23</span> จุด</strong> ปรากฏในบัญชีจุดปัญหาทั้ง 3 ปี ตามพิกัด (จับคู่ระยะ ≤ 250 ม.)
-        จุดเหล่านี้ต้องการ <strong>การแก้ไขเชิงโครงสร้าง (structural intervention)</strong> และความร่วมมือระหว่างหน่วยงานหลายฝ่าย
-        (ดูรายละเอียดรายจุดได้ที่แท็บ Timeline)
+        <strong>2. ผลการดำเนินงาน ณ ก.ย. 2568 — แล้วเสร็จ 107 จาก 125 จุด</strong> อยู่ระหว่างดำเนินการ 12 จุด และติดปัญหาอุปสรรค 6 จุด
+        (งานก่อสร้างและกายภาพถนน) จุดที่ติดอุปสรรคต้องการการตัดสินใจเชิงนโยบายหรือการประสานงานระดับสูงกว่ามาตรการเฉพาะจุด
+        (สถานะล่าสุดรายจุดดูที่แท็บ "สถานะรายจุด")
       </div>
       <div class="finding">
-        <strong>3. แนวถนนปัญหาต่อเนื่อง (Corridors) — <span id="findCorr">50</span> แนว</strong> ที่จัดกลุ่มเชิงพื้นที่ด้วยเทคนิค DBSCAN พบต่อเนื่องครบ 3 ปี เช่น
-        ดุสิต–สามเสน, บางกอกน้อย–อรุณอมรินทร์, ปทุมวัน–พระรามที่ 1, บางบอน–เอกชัย
-        — เหมาะกับการแก้แบบ <strong>corridor-level intervention</strong> มากกว่าจุดเดี่ยว
+        <strong>3. จุดปัญหาซ้ำต่อเนื่อง</strong> — เป็นกลุ่มที่ควรพิจารณา <strong>การแก้ไขเชิงโครงสร้าง (structural intervention)</strong>
+        และความร่วมมือระหว่างหน่วยงานหลายฝ่าย เพราะมาตรการเฉพาะจุดที่ผ่านมายังไม่ทำให้ปัญหาหมดไป
       </div>
       <div class="finding">
-        <strong>4. ความร่วมมือหลายหน่วยงาน</strong> — การแก้ไขจริงต้องใช้ความร่วมมือของ สจส. · สนย. · สำนักเทศกิจ · สำนักงานเขต · บช.น.
-        ตามลักษณะ root cause ของแต่ละจุด
+        <strong>4. แนวถนนปัญหาต่อเนื่อง (Corridors) — <span id="findCorr">26</span> แนว</strong> จากทั้งหมด <span id="findCorrAll">45</span> แนวที่จัดกลุ่มเชิงพื้นที่ด้วยเทคนิค DBSCAN
+        (eps 400 ม., อย่างน้อย 3 จุด) เช่น ดุสิต–สามเสน, บางกอกน้อย–อรุณอมรินทร์, ปทุมวัน–พระรามที่ 1, บางบอน–เอกชัย
+        — เหมาะกับการแก้แบบ <strong>corridor</strong> มากกว่าแก้ไขแบบจุดเดี่ยว
+      </div>
+      <div class="finding">
+        <strong>5. ความร่วมมือหลายหน่วยงาน</strong> — <strong>28 จุด</strong>อยู่นอกพื้นที่รับผิดชอบของ กทม. จึงต้องประสานหน่วยงานเจ้าของพื้นที่
+        และการแก้ไขจริงต้องใช้ความร่วมมือของ สจส. · สนย. · สำนักเทศกิจ · สำนักงานเขต · บช.น. ตามลักษณะ root cause ของแต่ละจุด
+      </div>
       </div>
     </div>
+
   </section>
 
   <!-- ========== TAB: TIMELINE ========== -->
   <section class="tab-panel" id="timeline">
+    <!-- เส้นทางการดำเนินงาน (ตามภาพ Timeline) — วาดจาก data/timeline_summary.json -->
+    <div class="section journey" id="journey">
+      <div class="section-head">
+        <div>
+          <h2 id="jTitle">Timeline การรวบรวมข้อมูลและแก้ไขจุดฝืด<span class="en">Data Collection &amp; Improvement Timeline</span></h2>
+          <div class="sub" id="jSub">กำลังโหลด…</div>
+        </div>
+      </div>
+      <p class="journey-lead" id="jLead"></p>
+      <div class="j-steps" id="jSteps"></div>
+      <div class="j-screen" id="jScreen" aria-labelledby="jScreenTitle">
+        <div class="j-screen-head"><span class="j-screen-tag">ขั้น 1 · เจาะลึก</span><h3 id="jScreenTitle">วิธีคัดกรองจุดปัญหา</h3></div>
+        <div class="j-flow" id="jFlow"></div>
+        <p class="j-screen-note" id="jScreenNote"></p>
+      </div>
+      <div class="j-grid">
+        <div class="j-card"><h3>ขั้น 2 · 127 จุด แยกตามพื้นที่รับผิดชอบ</h3><div id="jAgency"></div><h3 class="j-h3b">แยกตามผู้วิเคราะห์</h3><div id="jAnalyst"></div></div>
+        <div class="j-card"><h3>ขั้น 3 · จุดของ กทม. ที่เพิ่มจากการขยายผล</h3><div id="jBuild"></div></div>
+        <div class="j-card"><h3>ขั้น 4 · สถานะการดำเนินงาน</h3><div id="jStatus"></div></div>
+      </div>
+      <div class="j-goal" id="jGoal"></div>
+      <details class="status-note"><summary>หมายเหตุการอ่านตัวเลข</summary><div class="status-note-body">ตัวเลขในส่วนนี้สรุปจากภาพ Timeline (ข้อมูล ณ ก.ย. 2568) เก็บใน <code>data/timeline_summary.json</code> — สถานะแล้วเสร็จ 107 จุด (ฐาน 125 จุด) จึงต่างจากแท็บ "สถานะรายจุด" ที่นับสถานะล่าสุดรายจุดจากบัญชีทั้ง 375 จุด (109 จาก 127 จุดที่ติดตามผล ณ ก.ค. 2569) เพราะฐานจุดและวันที่ข้อมูลต่างกัน จึงไม่ควรนำสองชุดมาเทียบกันโดยตรง</div></details>
+    </div>
     <div class="two-col tl-grid">
       <!-- LEFT: Timeline -->
       <div class="section">
         <div class="section-head">
           <div>
-            <h2>Timeline — วิวัฒนาการของ inventory<span class="en">Inventory Evolution Story</span></h2>
-            <div class="sub">เล่าเรื่องการเปลี่ยนแปลงของฐานข้อมูลและวิธีการวิเคราะห์ในแต่ละปีงบประมาณ</div>
+            <h2>ลำดับเหตุการณ์ — วิวัฒนาการของบัญชีจุดปัญหา<span class="en">Inventory Evolution Story</span></h2>
+            <div class="sub">เล่าเรื่องการเปลี่ยนแปลงของฐานข้อมูลและวิธีการวิเคราะห์ในแต่ละปีงบประมาณ · ส่วนนี้นับตาม<b>ปีของบันทึกในฐานข้อมูล</b> จึงอาจต่างจากเดือน/ปีที่เริ่มงานในภาพ Timeline ด้านบน</div>
           </div>
         </div>
 
@@ -1185,14 +1487,16 @@ footer {
               <span class="tl-year">FY 2566</span>
               <span class="tl-badge">Source-driven Inventory</span>
             </div>
-            <div class="tl-title-line">รวบรวมจุดปัญหาจากหลายแหล่งข้อมูล</div>
+            <div class="tl-title-line">รวบรวมและคัดกรองจุดปัญหาจากหลายแหล่งข้อมูล</div>
             <div class="tl-body">
-              <strong>266 จุด</strong> ที่รวบรวมจากแหล่งข้อมูลหลัก ได้แก่ <strong>เรื่องร้องเรียน · กองบัญชาการตำรวจนครบาล (บช.น.) · สำนักงานเขตทั้ง 50 เขต</strong>
+              <strong>266 จุด</strong> รวบรวมจากแหล่งข้อมูลหลัก ได้แก่ <strong>สำนักงานเขตทั้ง 50 เขต · กองบัญชาการตำรวจนครบาล (บช.น.) · เรื่องร้องเรียน</strong>
               ครอบคลุมทั้งพื้นที่รับผิดชอบของ กทม. และพื้นที่ของหน่วยงานภายนอก (เช่น กรมทางหลวง, การรถไฟ ฯลฯ)
+              แล้วคัดกรองความติดขัดจาก <strong>Google Maps Typical Traffic</strong>
               <div class="tl-stats">
                 <span class="tl-stat">📍 <strong id="tl66pts">266</strong> จุด</span>
                 <span class="tl-stat">🏛 <strong id="tl66dist">50</strong> เขต</span>
                 <span class="tl-stat">📂 <strong>3</strong> แหล่งข้อมูล</span>
+                <span class="tl-stat">🗺 <strong>Google Maps</strong> Typical Traffic</span>
               </div>
             </div>
           </div>
@@ -1225,7 +1529,7 @@ footer {
             </div>
             <div class="tl-title-line">วิเคราะห์เพิ่มเติม เน้นพื้นที่ กทม.</div>
             <div class="tl-body">
-              <strong>77 จุด</strong> ที่ได้รับการวิเคราะห์ Traffic Engineering <strong>เพิ่มเติม</strong>
+              วิเคราะห์ Traffic Engineering <strong>เพิ่มเติม</strong>
               โดยมุ่งเน้นเฉพาะ <strong>พื้นที่รับผิดชอบของ กทม.</strong> เพื่อให้แผนแก้ไขสามารถดำเนินการได้ภายใต้อำนาจหน้าที่
               <div class="tl-stats">
                 <span class="tl-stat">📍 <strong id="tl68pts">77</strong> จุด</span>
@@ -1242,15 +1546,15 @@ footer {
       <div class="section tl-chart-section">
         <div class="section-head">
           <div>
-            <h2>กราฟแสดง inventory<span class="en">Inventory Composition by Year</span></h2>
+            <h2>องค์ประกอบของบัญชีจุดปัญหา<span class="en">Inventory Composition by Year</span></h2>
             <div class="sub">เลื่อนเมาส์/แตะที่กราฟเพื่อดูรายละเอียดแต่ละองค์ประกอบของ inventory</div>
           </div>
         </div>
         <div class="chart-wrap tall"><canvas id="lineageStack" role="img" aria-label="แผนภูมิแท่งซ้อน: องค์ประกอบบัญชีจุดปัญหารายปี (จุดเดิม/จุดใหม่/จุดที่หลุดออก)"></canvas></div>
         <div class="tl-legend-note">
           <div><span class="tl-sw" style="background:#DC2626"></span> จุดที่ดำเนินงานต่อเนื่องทั้ง 3 ปี — Priority สูงสุด</div>
-          <div><span class="tl-sw" style="background:#0d8cd8"></span> จุดที่ดำเนินการต่อจากปีก่อน</div>
-          <div><span class="tl-sw" style="background:#ffde55"></span> จุดใหม่ที่เพิ่มเข้ามา</div>
+          <div><span class="tl-sw" style="background:#2563eb"></span> จุดที่ดำเนินการต่อจากปีก่อน</div>
+          <div><span class="tl-sw" style="background:#e8a447"></span> จุดใหม่ที่เพิ่มเข้ามา</div>
           <div><span class="tl-sw" style="background:#94A3B8"></span> จับคู่พิกัดไม่ชัดเจน (ต้องตรวจสอบ)</div>
         </div>
       </div>
@@ -1260,7 +1564,7 @@ footer {
     <div class="section">
       <div class="section-head">
         <div>
-          <h2>Timeseries รายจุด — ประวัติสถานะจุดซ้ำ 3 ปี<span class="en">Point History Matrix (FY2566–2568)</span></h2>
+          <h2>ประวัติรายจุด — จุดที่เกิดซ้ำ 3 ปี<span class="en">Point History Matrix (FY2566–2568)</span></h2>
           <div class="sub">จับคู่จุดข้ามปีด้วยพิกัด (ระยะ ≤ 250 ม.) · ปี 2566 ยังไม่มีระบบติดตามความคืบหน้า จึงแสดงเป็น "พบปัญหา"</div>
         </div>
         <select id="histFilter" class="no-print" aria-label="กรองกลุ่มจุดซ้ำ"
@@ -1304,17 +1608,7 @@ footer {
             <label for="mapMode">โหมด</label>
             <select id="mapMode">
               <option value="status">สีตามสถานะ</option>
-              <option value="year">สีตามปีงบประมาณ</option>
               <option value="heat">ความหนาแน่น (Heatmap)</option>
-            </select>
-          </div>
-          <div>
-            <label for="mapYear">ปีงบประมาณ</label>
-            <select id="mapYear">
-              <option value="all">ทั้งหมด</option>
-              <option value="2566">2566</option>
-              <option value="2567">2567</option>
-              <option value="2568">2568</option>
             </select>
           </div>
           <div id="statusFilterWrap">
@@ -1324,7 +1618,7 @@ footer {
               <option value="done">เสร็จสิ้น (100%)</option>
               <option value="partial">อยู่ระหว่างดำเนินการ</option>
               <option value="notstarted">ติดปัญหาอุปสรรค</option>
-              <option value="nodata">ยังไม่มีข้อมูลติดตาม (2566)</option>
+              <option value="nodata">ยังไม่มีข้อมูลติดตาม (ปี 2566)</option>
             </select>
           </div>
         </div>
@@ -1360,7 +1654,7 @@ footer {
     <div class="section">
       <div class="section-head">
         <div>
-          <h2>Persistent Corridors — แนวถนนต่อเนื่อง<span class="en">Persistent Corridors (DBSCAN clustering)</span></h2>
+          <h2>แนวถนนปัญหาต่อเนื่อง<span class="en">Persistent Corridors (DBSCAN clustering)</span></h2>
           <div class="sub">จัดกลุ่มจุดปัญหาตามพิกัด (eps=400m, min_samples=3) — เห็นเป็น "corridor" ของปัญหาที่ต้องการการแก้แบบเชิงระบบ</div>
         </div>
       </div>
@@ -1380,7 +1674,9 @@ footer {
     </div>
     <div class="kpi-grid" id="statusKpiGrid"></div>
 
-    <div class="status-note">
+    <details class="status-note">
+      <summary>หมายเหตุการอ่านข้อมูล — ควรอ่านก่อนนำตัวเลขไปใช้ (กดเพื่อขยาย)</summary>
+      <div class="status-note-body">    
       <strong>หมายเหตุสำคัญ:</strong> ข้อมูลความคืบหน้า (progress_pct) มีการติดตามเฉพาะจุดที่ผ่านการวิเคราะห์ Traffic Engineering
       ในปีงบประมาณ <strong>2567 และ 2568</strong> เท่านั้น (รวม 204 จุด) ส่วนจุดปี 2566 (266 จุดจากเรื่องร้องเรียน) ยังไม่มีข้อมูลความคืบหน้าในชุดข้อมูลนี้
       เนื่องจากเป็นบัญชีก่อนการคัดกรองเชิงวิศวกรรมจราจร การที่จุดปี 2566 ไม่ถูกนับต่อในปีถัดไป (dropout) <strong>ไม่ได้แปลว่าแก้ไขสำเร็จ</strong>
@@ -1388,6 +1684,7 @@ footer {
       <br><strong>ข้อพึงระวังในการอ่านตัวเลข:</strong> ตัวเลขสถานะนับตาม "รายการติดตามรายปี" — ตำแหน่งที่ติดตามต่อเนื่องทั้งสองปีจะมี 2 รายการ
       ดูจำนวนตำแหน่งจริงที่ KPI และหัวข้อ "สถานะรายตำแหน่ง (ไม่นับซ้ำ)" ด้านล่าง
     </div>
+    </details>
 
     <div class="two-col">
       <div class="section">
@@ -1402,11 +1699,11 @@ footer {
       <div class="section">
         <div class="section-head">
           <div>
-            <h2>สถานะแยกตามปีงบประมาณ<span class="en">Status by Fiscal Year</span></h2>
-            <div class="sub">เปรียบเทียบความคืบหน้า FY2567 กับ FY2568</div>
+            <h2>สถานะล่าสุดแยกตามกลุ่มเขต<span class="en">Latest Status by Zone</span></h2>
+            <div class="sub">จุดของ กทม. ที่ติดตามผลแล้ว เรียงจากกลุ่มเขตที่มีจุดมากที่สุด</div>
           </div>
         </div>
-        <div class="chart-wrap"><canvas id="statusYearChart" role="img" aria-label="แผนภูมิแท่ง: สถานะการดำเนินการแยกตามปีงบประมาณ 2567 และ 2568"></canvas></div>
+        <div class="chart-wrap"><canvas id="statusZoneChart" role="img" aria-label="แผนภูมิแท่งซ้อนแนวนอน: สถานะล่าสุดของจุดปัญหาแยกตามกลุ่มเขต"></canvas></div>
       </div>
     </div>
 
@@ -1417,18 +1714,6 @@ footer {
         </div>
       </div>
       <div id="locSummary" style="font-size:.95rem; line-height:1.9;"></div>
-    </div>
-
-    <div class="section">
-      <div class="section-head">
-        <div>
-          <h2>จุดที่ติดตามต่อเนื่อง 2 ปี (จุดเดียวกันตามเกณฑ์พิกัดห่าง <20 ม.)<span class="en">Points Tracked in Both FY2567 &amp; FY2568</span></h2>
-          <div class="sub">เทียบความคืบหน้าปี 2567 → 2568 รายจุด — จุดที่ % ปี 68 ต่ำกว่า ไม่ใช่งานถดถอย แต่เป็นการเริ่มมาตรการชุดใหม่ของปี 68</div>
-        </div>
-      </div>
-      <div class="table-scroll">
-        <table class="standard" id="continuityTable"></table>
-      </div>
     </div>
 
     <div class="section">
@@ -1447,19 +1732,10 @@ footer {
     <div class="section">
       <div class="section-head">
         <div>
-          <h2>ตารางแสดงข้อมูลรายจุด ปีงบประมาณ 2566–2568<span class="en">Congestion Point Register — FY2566–2568</span></h2>
+          <h2>ตารางสถานะล่าสุดรายจุด<span class="en">Congestion Point Register — FY2566–2568</span></h2>
           <div class="sub">แนวทางดำเนินการและผลการดำเนินการรายจุด — กรองตามปี/สถานะ และค้นหาได้ (ใช้ปุ่ม "พิมพ์ / บันทึกเป็น PDF" ด้านบนเพื่อบันทึกทั้งหน้า)</div>
         </div>
         <div class="reg-controls no-print">
-          <div>
-            <label for="regYear">ปีงบประมาณ</label>
-            <select id="regYear">
-              <option value="all">ทั้งหมด</option>
-              <option value="2566">2566</option>
-              <option value="2567">2567</option>
-              <option value="2568">2568</option>
-            </select>
-          </div>
           <div>
             <label for="regStatus">สถานะ</label>
             <select id="regStatus">
@@ -1467,7 +1743,7 @@ footer {
               <option value="done">ดำเนินการแล้วเสร็จ</option>
               <option value="partial">อยู่ระหว่างดำเนินการ</option>
               <option value="notstarted">ยังมิได้ดำเนินการ</option>
-              <option value="nodata">ปีตั้งต้น (2566)</option>
+              <option value="nodata">ยังไม่มีข้อมูลติดตาม (ปี 2566)</option>
             </select>
           </div>
           <div>
@@ -1637,7 +1913,7 @@ footer {
         </div>
       </div>
 
-      <h4 style="margin-bottom: 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.8rem;">เครื่องมือ &amp; เทคโนโลยี / Tech Stack</h4>
+      <h4 style="margin-bottom: 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.875rem;">เครื่องมือ &amp; เทคโนโลยี / Tech Stack</h4>
       <div class="badge-row">
         <span class="tech-badge lib">🐍 Python 3.10</span>
         <span class="tech-badge lib">pandas</span>
@@ -1651,7 +1927,7 @@ footer {
         <span class="tech-badge">HTML/CSS/JS</span>
       </div>
 
-      <h4 style="margin: 18px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.8rem;">วิธีการเชิงสถิติ / Statistical Methods</h4>
+      <h4 style="margin: 18px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.875rem;">วิธีการเชิงสถิติ / Statistical Methods</h4>
       <div class="method-grid">
         <div class="method-card">
           <div class="method-icon">📐</div>
@@ -1698,7 +1974,7 @@ footer {
           <h2>Data Pipeline Flow<span class="en">From Raw to Insights</span></h2>
         </div>
       </div>
-      <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; background: var(--ink); color: #E2E8F0; padding: 20px; border-radius: 10px; overflow-x: auto;">
+      <div style="font-family: ui-monospace, Consolas, 'Courier New', monospace; font-size: 0.85rem; background: var(--ink); color: #E2E8F0; padding: 20px; border-radius: 10px; overflow-x: auto;">
 <pre style="margin: 0;">┌──────────────────────┐    ┌──────────────────────┐    ┌──────────────────────┐
 │  Raw Inventory       │ →  │  Standardization     │ →  │  Spatial Lineage     │
 │  • 3 CSV files       │    │  • Schema mapping    │    │  • Haversine 250m    │
@@ -1800,12 +2076,14 @@ footer {
     © 2026 Prapawadee W. · For BMA public-sector use · Built with Python, Chart.js, and Leaflet
   </div>
 </footer>
+</div><!-- /app-main -->
+</div><!-- /app-shell -->
 
 <script>
 // ============== UTILITIES ==============
 Chart.defaults.font.family = '"Sarabun", sans-serif';
 Chart.defaults.color = '#334155';
-Chart.defaults.font.size = 12;
+Chart.defaults.font.size = 13;
 Chart.defaults.maintainAspectRatio = false;
 Chart.defaults.responsive = true;
 Chart.defaults.plugins.legend.labels.boxWidth = 14;
@@ -1814,7 +2092,7 @@ Chart.defaults.plugins.legend.labels.padding = 12;
 const IS_NARROW = () => window.innerWidth <= 768;
 const IS_MOBILE = () => window.innerWidth <= 540;
 
-const YEAR_COLORS = { 2566: '#799987', 2567: '#0d8cd8', 2568: '#0073ce' };
+const YEAR_COLORS = { 2566: '#8FA9C4', 2567: '#50769F', 2568: '#204268' };
 // Professional pastel palette — muted tones suitable for official reports
 const ZONE_COLORS = ['#7BA7C9','#A8C5DA','#9DB7CC','#C2D4B8','#E8C8A0','#D4A8A8'];
 const ZONE_BORDER = ['#5A8AB0','#7FA5C2','#7298B4','#A4BC95','#CFAA80','#B98686'];
@@ -1842,12 +2120,100 @@ function activateTab(id) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === id));
   // map resize
   setTimeout(() => { if (window._map) window._map.invalidateSize(); }, 100);
-  window.scrollTo({ top: document.querySelector('.tabs-wrap').offsetTop - 60, behavior: 'smooth' });
+  // กราฟที่สร้างขณะแท็บถูกซ่อน ต้องปรับขนาดใหม่เมื่อแท็บแสดงผล
+  setTimeout(() => { Object.values(Chart.instances || {}).forEach(c => { try { c.resize(); } catch (e) {} }); }, 60);
+  const hr = document.querySelector('.hero'); if (hr) hr.hidden = id !== 'overview';
+  const nb = document.querySelector('.tab[data-tab="' + id + '"] .lbl');
+  const tt = document.getElementById('tbTitle'); if (tt && nb) tt.textContent = nb.textContent;
+  document.getElementById('appShell').classList.remove('sb-open');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => activateTab(t.dataset.tab)));
+// ---- shell: menu, collapse, dark mode, print ----
+(function () {
+  const shell = document.getElementById('appShell'), root = document.documentElement;
+  const safe = (f) => { try { return f(); } catch (e) { return null; } };
+  const setTheme = (t) => { root.setAttribute('data-theme', t); const b = document.getElementById('themeBtn'); if (b) b.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+    const dk = t === 'dark', from = dk ? ['#1e293b', '#334155', '#475569'] : ['#cbd5e1'], to = dk ? '#cbd5e1' : '#1e293b';
+    const swap = (o) => { if (!o || typeof o !== 'object') return; Object.keys(o).forEach(k => { const v = o[k]; if (typeof v === 'string') { if (k === 'color' && from.indexOf(v.toLowerCase()) >= 0) o[k] = to; } else if (v && typeof v === 'object' && !Array.isArray(v)) swap(v); }); };
+    if (window.Chart) { Chart.defaults.color = dk ? '#cbd5e1' : '#334155'; Object.values(Chart.instances || {}).forEach(c => { try { swap(c.options); c.update('none'); } catch (e) {} }); } };
+  const saved = safe(() => localStorage.getItem('bma-theme'));
+  setTheme(saved === 'dark' ? 'dark' : 'light');
+  document.getElementById('themeBtn').addEventListener('click', () => { const t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; setTheme(t); safe(() => localStorage.setItem('bma-theme', t)); });
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+  document.getElementById('menuBtn').addEventListener('click', () => shell.classList.add('sb-open'));
+  document.getElementById('sbClose').addEventListener('click', () => shell.classList.remove('sb-open'));
+  document.getElementById('sbBackdrop').addEventListener('click', () => shell.classList.remove('sb-open'));
+  const col = document.getElementById('sbCollapse');
+  col.addEventListener('click', () => { const on = shell.classList.toggle('sb-collapsed'); col.setAttribute('aria-pressed', on ? 'true' : 'false'); setTimeout(() => Object.values(window.Chart && Chart.instances || {}).forEach(c => { try { c.resize(); } catch (e) {} }), 260); if (window._map) setTimeout(() => window._map.invalidateSize(), 260); });
+})();
 document.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault(); activateTab(a.dataset.jump);
 }));
+
+// ============== JOURNEY (Timeline ตามภาพ) ==============
+function renderJourney(d) {
+  const $ = id => document.getElementById(id);
+  if (!d || !$('journey')) return;
+  const fmt = n => Number(n).toLocaleString('en-US');
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const sum = (a, k) => a.reduce((s, r) => s + (+r[k] || 0), 0);
+  const bma = sum(d.expansion, 'bma'), other = sum(d.expansion, 'other');
+  const stTot = sum(d.status, 'points'), done = (d.status[0] || {}).points || 0;
+  $('jSub').textContent = d.period + ' · ' + d.source;
+  const lead = $('jLead'); lead.replaceChildren();
+  const b = (t) => mk('b', null, t);
+  lead.append('รวบรวมจุดปัญหาจราจรได้ ', b(fmt(d.collect.total)), ' จุด วิเคราะห์ร่วมกับ สนข. ได้แนวทางแก้ไขแบบ Traffic Engineering ', b(fmt(d.te_points)),
+    ' จุด ขยายผลจนมีแนวทางแก้ไขในพื้นที่ กทม. รวม ', b(fmt(bma)), ' จุด และ ณ ก.ย. 2568 แล้วเสร็จ ', b(fmt(done)), ' จุด (', b((done * 100 / stTot).toFixed(1) + '%'), ')');
+  // steps
+  const steps = $('jSteps'); steps.replaceChildren();
+  d.stages.forEach(s => {
+    const c = mk('section', 'j-step'); c.style.setProperty('--c', s.color);
+    const no = mk('div', 'j-no'); no.append(mk('i', null, String(s.no)), mk('span', null, s.period));
+    const val = mk('div', 'j-val', fmt(s.value)); val.append(mk('small', null, s.value_label));
+    const ul = mk('ul'); s.bullets.forEach(t => ul.appendChild(mk('li', null, t)));
+    c.append(no, mk('h3', null, s.title), val, ul); steps.appendChild(c);
+  });
+  // ขั้น 1: วิธีคัดกรองด้วย Google Maps Typical Traffic
+  if (d.screen && $('jFlow')) {
+    const s = d.screen, fl = $('jFlow'); fl.replaceChildren();
+    $('jScreenTitle').textContent = s.title + ' (' + s.period + ')';
+    const node = (cls, ...kids) => { const n = mk('div', 'j-node ' + cls); n.append(...kids); return n; };
+    const arrow = () => { const a = mk('div', 'j-arrow', '→'); a.setAttribute('aria-hidden', 'true'); return a; };
+    const src = mk('ul', 'j-src'); s.sources.forEach(x => src.appendChild(mk('li', null, x)));
+    const n1 = node('n-src', mk('small', null, 'แหล่งข้อมูลจุดปัญหา'), src);
+    const n2 = node('n-tool', mk('small', null, 'คัดกรองด้วย'), mk('strong', null, s.tool), mk('span', null, s.tool_sub));
+    const n3 = node('n-total', mk('small', null, 'จุดปัญหาที่รวบรวมทั้งหมด'), mk('b', null, fmt(s.total) + ' จุด'));
+    const pct = (s.quick_win * 100 / s.total).toFixed(1);
+    const bar = mk('div', 'j-mini'); const fill = mk('span'); fill.style.width = Math.max(pct, 2) + '%'; bar.appendChild(fill);
+    bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', 'Quick Win ' + s.quick_win + ' จาก ' + s.total + ' จุด (' + pct + '%)');
+    const qw = node('n-qw', mk('small', null, 'แก้ไขแบบ Quick Win ได้'), mk('b', null, fmt(s.quick_win) + ' จุด'), bar, mk('span', null, pct + '% ของจุดที่รวบรวม'));
+    const nx = node('n-next', mk('small', null, s.next.label), mk('b', null, fmt(s.next.points) + ' จุด'), mk('span', null, s.next.sub));
+    const outs = mk('div', 'j-outs'); outs.append(qw, nx);
+    fl.append(n1, arrow(), n2, arrow(), n3, arrow(), outs);
+    $('jScreenNote').textContent = '💡 ' + s.insight;
+  }
+  const stack = (el, rows, note) => {
+    el.replaceChildren(); const tot = sum(rows, 'points');
+    const bar = mk('div', 'j-bar'); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', rows.map(r => r.label + ' ' + r.points + ' จุด').join(' · '));
+    rows.forEach(r => { const sp = mk('span', null, String(r.points)); sp.style.background = r.color; sp.style.flex = r.points + ' 1 0'; bar.appendChild(sp); });
+    const lg = mk('div', 'j-legend');
+    rows.forEach(r => { const dv = mk('div'); const i = mk('i'); i.style.background = r.color; dv.append(i, mk('span', null, r.label), mk('b', null, fmt(r.points) + ' จุด (' + (r.points * 100 / tot).toFixed(note ? 1 : 0) + '%)')); if (note && r.note) dv.appendChild(mk('em', null, r.note)); lg.appendChild(dv); });
+    el.append(bar, lg);
+  };
+  stack($('jAgency'), d.by_agency); stack($('jAnalyst'), d.by_analyst);
+  // build (cumulative)
+  const jb = $('jBuild'); jb.replaceChildren(); const wf = mk('div', 'j-wf'); let acc = 0; const cols = ['#2563eb', '#e8a447', '#e8a447'];
+  d.expansion.forEach((e, i) => { const start = acc; acc += +e.bma; const row = mk('div', 'j-wf-row'); const tr = mk('div', 'j-wf-track'); const sp = mk('span'); sp.style.left = (start * 100 / bma) + '%'; sp.style.width = ((e.bma) * 100 / bma) + '%'; sp.style.background = cols[i] || '#e8a447'; tr.appendChild(sp);
+    row.append(mk('div', 'nm', e.step + ' — สะสม ' + acc), tr, mk('b', null, (i ? '+' : '') + e.bma)); wf.appendChild(row); });
+  const tr2 = mk('div', 'j-wf-track'); const full = mk('span'); full.style.left = '0'; full.style.width = '100%'; full.style.background = '#204268'; tr2.appendChild(full);
+  const r2 = mk('div', 'j-wf-row'); r2.append(mk('div', 'nm', 'รวมพื้นที่ กทม.'), tr2, mk('b', null, fmt(bma))); wf.appendChild(r2); jb.appendChild(wf);
+  jb.appendChild(mk('p', 'j-note', 'หน่วยงานอื่นรวม ' + fmt(other) + ' จุด (ไม่รวมในกราฟนี้) · รวมทุกหน่วยงาน ' + fmt(bma + other) + ' จุด'));
+  // status
+  const js = $('jStatus'); stack(js, d.status, true);
+  const tiles = mk('div', 'j-tiles'); d.status.forEach(r => { const t = mk('div', 'j-tile'); t.style.setProperty('--c', r.color); t.append(mk('b', null, fmt(r.points)), mk('span', null, r.label)); tiles.appendChild(t); }); js.appendChild(tiles);
+  $('jGoal').textContent = '🎯 เป้าหมาย: ' + d.goal;
+}
 
 // ============== AREA TYPE CLASSIFIER ==============
 function classifyAreaType(rawType) {
@@ -1877,8 +2243,8 @@ function renderAreaType(rows) {
   const sumEl = document.getElementById('areaTypeSummary');
   sumEl.innerHTML = sorted.slice(0,4).map(([n,c]) =>
     `<div style="background:var(--line-soft); padding:10px 14px; border-radius:8px;">
-      <div style="font-size:.78rem; color:var(--muted); font-weight:600;">${n}</div>
-      <div style="font-size:1.3rem; font-weight:700; color:var(--brand); font-family:'JetBrains Mono',monospace;">${c}</div>
+      <div style="font-size:.85rem; color:var(--muted); font-weight:600;">${n}</div>
+      <div style="font-size:1.3rem; font-weight:700; color:var(--brand); font-family:'Anuphan','Sarabun',sans-serif; font-variant-numeric:tabular-nums;">${c}</div>
     </div>`
   ).join('');
 
@@ -1887,7 +2253,7 @@ function renderAreaType(rows) {
   let html = '<thead><tr><th>ลักษณะพื้นที่</th><th style="text-align:right;">จำนวน</th><th style="text-align:right;">ร้อยละ</th></tr></thead><tbody>';
   sorted.forEach(([n,c]) => {
     const pct = ((c/total)*100).toFixed(1);
-    html += `<tr><td>${n}</td><td style="text-align:right; font-family:'JetBrains Mono',monospace;">${c}</td><td style="text-align:right;">${pct}%</td></tr>`;
+    html += `<tr><td>${n}</td><td style="text-align:right; font-family:'Anuphan','Sarabun',sans-serif; font-variant-numeric:tabular-nums;">${c}</td><td style="text-align:right;">${pct}%</td></tr>`;
   });
   html += '</tbody>';
   t.innerHTML = html;
@@ -1932,7 +2298,7 @@ function renderHotspots(rows) {
       <td>${h.district}</td>
       <td>${h.road}</td>
       <td style="text-align:right;"><span class="tag tag-red">${h.uniquePoints}</span></td>
-      <td style="text-align:right; font-family:'JetBrains Mono',monospace; color:var(--muted);">${h.count}</td>
+      <td style="text-align:right; font-family:'Anuphan','Sarabun',sans-serif; font-variant-numeric:tabular-nums; color:var(--muted);">${h.count}</td>
       <td><span class="tag tag-amber">${Array.from(h.years).sort().join(', ')}</span></td>
     </tr>`;
   });
@@ -1960,7 +2326,7 @@ function renderCorridors(corrs) {
   document.getElementById('corridorTable').innerHTML = html;
 }
 
-// ============== ZONE CHART ==============
+// ============== ZONE CHART (horizontal bar, sorted) ==============
 function renderZoneChart(rows) {
   const zone68 = {};
   rows.forEach(r => {
@@ -1971,139 +2337,43 @@ function renderZoneChart(rows) {
   const entries = Object.entries(zone68).sort((a,b) => b[1]-a[1]);
   const totalZone = entries.reduce((s, e) => s + e[1], 0);
 
-  // Custom plugin: draw % labels on arcs
-  const percentLabelPlugin = {
-    id: 'percentLabel',
+  // ป้ายค่า "จำนวน (ร้อยละ)" ปลายแท่ง
+  const valueLabels = {
+    id: 'valueLabels',
     afterDatasetsDraw(chart) {
-      const { ctx } = chart;
-      const ds = chart.data.datasets[0];
-      const meta = chart.getDatasetMeta(0);
-      if (!ds || !meta || !meta.data) return;
-      const totalAll = ds.data.reduce((s, v) => s + Number(v || 0), 0);
-      if (!totalAll) return;
+      const { ctx } = chart, meta = chart.getDatasetMeta(0);
       ctx.save();
-      meta.data.forEach((arc, i) => {
-        const v = Number(ds.data[i] || 0);
-        if (!v) return;
-        const pct = (v / totalAll) * 100;
-        if (pct < 5) return; // hide small slivers
-        const pos = arc.tooltipPosition();
-        ctx.font = '700 ' + (IS_MOBILE() ? '11px' : '13px') + ' "Sarabun", sans-serif';
-        ctx.fillStyle = '#005a9e';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        // White outline for legibility on pastel
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-        const txt = pct.toFixed(1) + '%';
-        ctx.strokeText(txt, pos.x, pos.y);
-        ctx.fillText(txt, pos.x, pos.y);
+      ctx.font = '600 ' + (IS_MOBILE() ? '12px' : '14px') + ' "Anuphan","Sarabun",sans-serif';
+      ctx.fillStyle = (document.documentElement.getAttribute('data-theme') === 'dark') ? '#E2E8F0' : '#111827'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      meta.data.forEach((bar, i) => {
+        const v = chart.data.datasets[0].data[i];
+        ctx.fillText(`${v} จุด (${totalZone ? ((v/totalZone)*100).toFixed(1) : '0.0'}%)`, bar.x + 8, bar.y);
       });
       ctx.restore();
     }
   };
 
   new Chart(document.getElementById('zoneChart'), {
-    type: 'doughnut',
-    data: {
-      labels: entries.map(e => e[0]),
-      datasets: [{
-        data: entries.map(e => e[1]),
-        backgroundColor: ZONE_COLORS,
-        borderColor: ZONE_BORDER,
-        borderWidth: 1.5,
-        hoverBorderColor: '#005a9e',
-        hoverBorderWidth: 2,
-        hoverOffset: 8,
-      }]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      layout: { padding: 14 },
-      plugins: {
-        legend: {
-          position: IS_NARROW() ? 'bottom' : 'right',
-          labels: {
-            font: { size: IS_MOBILE() ? 11 : 12, weight: '500' },
-            padding: 12, usePointStyle: true, boxWidth: 10,
-            color: '#334155',
-            generateLabels(chart) {
-              const data = chart.data;
-              return data.labels.map((label, i) => {
-                const v = data.datasets[0].data[i];
-                const pct = totalZone > 0 ? ((v / totalZone) * 100).toFixed(1) : '0.0';
-                return {
-                  text: `${label}  ·  ${pct}%`,
-                  fillStyle: data.datasets[0].backgroundColor[i],
-                  strokeStyle: data.datasets[0].borderColor[i],
-                  lineWidth: 1,
-                  hidden: false,
-                  index: i,
-                  pointStyle: 'circle'
-                };
-              });
-            }
-          }
-        },
-        tooltip: {
-          backgroundColor: 'rgba(15, 23, 42, 0.95)',
-          titleColor: '#ffde55',
-          titleFont: { size: 13, weight: '700', family: '"Sarabun",sans-serif' },
-          bodyColor: '#fff',
-          bodyFont: { size: 12.5, family: '"Sarabun",sans-serif' },
-          padding: 12, cornerRadius: 8,
-          borderColor: '#ffde55', borderWidth: 1,
-          callbacks: {
-            label: ctx => {
-              const v = ctx.raw, total = ctx.dataset.data.reduce((s,x) => s+x, 0);
-              return `  ${v} จุด  (${((v/total)*100).toFixed(1)}%)`;
-            }
-          }
-        }
-      },
-      cutout: IS_MOBILE() ? '58%' : '55%'
-    },
-    plugins: [percentLabelPlugin]
-  });
-}
-
-// ============== TREND CHART ==============
-function renderTrendChart(byYear) {
-  new Chart(document.getElementById('trendChart'), {
     type: 'bar',
     data: {
-      labels: ['FY 2566','FY 2567','FY 2568'],
-      datasets: [{
-        label: 'จุดปัญหา',
-        data: [byYear[2566]||0, byYear[2567]||0, byYear[2568]||0],
-        backgroundColor: [YEAR_COLORS[2566], YEAR_COLORS[2567], YEAR_COLORS[2568]],
-        borderRadius: 8, borderSkipped: false,
-      }]
+      labels: entries.map(e => e[0]),
+      datasets: [{ label: 'จุดปัญหา', data: entries.map(e => e[1]),
+        backgroundColor: '#50769F', hoverBackgroundColor: '#204268', borderRadius: 6, barThickness: IS_MOBILE() ? 24 : 38 }]
     },
     options: {
+      indexAxis: 'y',
       responsive: true, maintainAspectRatio: false,
-      layout: { padding: { top: 24 } },
+      layout: { padding: { right: IS_MOBILE() ? 84 : 110 } },
       plugins: {
         legend: { display: false },
-        tooltip: { callbacks: { label: ctx => `${ctx.parsed.y} จุด` } }
+        tooltip: { callbacks: { label: c => `  ${c.raw} จุด (${totalZone ? ((c.raw/totalZone)*100).toFixed(1) : '0.0'}%)` } }
       },
       scales: {
-        y: { beginAtZero: true, grid: { color: '#E2E8F0' }, ticks: { font: { size: IS_MOBILE() ? 11 : 12 } } },
-        x: { grid: { display: false }, ticks: { font: { size: IS_MOBILE() ? 11 : 13, weight: '600' } } }
-      },
-      animation: {
-        onComplete: function(){
-          const ctx = this.ctx;
-          ctx.font = (IS_MOBILE() ? '600 12px ' : '700 14px ') + '"Sarabun", sans-serif';
-          ctx.fillStyle = '#005a9e';
-          ctx.textAlign = 'center';
-          this.data.datasets[0].data.forEach((val, i) => {
-            const meta = this.getDatasetMeta(0).data[i];
-            ctx.fillText(val, meta.x, meta.y - 6);
-          });
-        }
+        x: { beginAtZero: true, grid: { color: '#E5E7EB' }, ticks: { precision: 0 }, title: { display: true, text: 'จำนวนจุด' } },
+        y: { grid: { display: false }, ticks: { font: { size: IS_MOBILE() ? 12 : 14, weight: '600' }, color: '#1e293b' } }
       }
-    }
+    },
+    plugins: [valueLabels]
   });
 }
 
@@ -2221,8 +2491,8 @@ function renderChronicMeasures(lin) {
       <td>${(t.m68.point_name || '-').toString().replace(/\n/g, ' ')}</td>
       <td>${t.m68.district || t.base.district || '-'}</td>
       <td>${s67.join(', ') || '-'}</td>
-      <td style="text-align:right; font-family:'JetBrains Mono',monospace;">${p67.toFixed(0)}%</td>
-      <td style="text-align:right; font-family:'JetBrains Mono',monospace;">${p68.toFixed(0)}%</td>
+      <td style="text-align:right; font-family:'Anuphan','Sarabun',sans-serif; font-variant-numeric:tabular-nums;">${p67.toFixed(0)}%</td>
+      <td style="text-align:right; font-family:'Anuphan','Sarabun',sans-serif; font-variant-numeric:tabular-nums;">${p68.toFixed(0)}%</td>
       <td>${deltaTag}</td>
       <td>${added.length ? '<strong style="color:var(--brand)">' + added.join(', ') + '</strong>' : '<span style="color:var(--muted)">(ทำมาตรการเดิมต่อ)</span>'}</td>
     </tr>`;
@@ -2256,8 +2526,8 @@ function renderLineageStack(lin) {
       labels: ['FY 2566','FY 2567','FY 2568'],
       datasets: [
         { label: 'จุดที่อยู่ทั้ง 3 ปี', data: [nTri, nTri, nTri], backgroundColor: '#DC2626' },
-        { label: 'จุดที่ดำเนินการต่อจากปีก่อน', data: [0, carry67, carry68], backgroundColor: '#0d8cd8' },
-        { label: 'จุดใหม่ที่เพิ่มเข้ามาในปี', data: [new66, lin.new67count, lin.new68], backgroundColor: '#ffde55' },
+        { label: 'จุดที่ดำเนินการต่อจากปีก่อน', data: [0, carry67, carry68], backgroundColor: '#2563eb' },
+        { label: 'จุดใหม่ที่เพิ่มเข้ามาในปี', data: [new66, lin.new67count, lin.new68], backgroundColor: '#e8a447' },
         { label: 'จับคู่พิกัดไม่ชัดเจน (ต้องตรวจสอบ)', data: [0, resid67, resid68], backgroundColor: '#94A3B8' },
       ]
     },
@@ -2273,13 +2543,13 @@ function renderLineageStack(lin) {
         tooltip: {
           enabled: true,
           backgroundColor: 'rgba(15, 23, 42, 0.95)',
-          titleColor: '#ffde55',
+          titleColor: '#e8a447',
           titleFont: { size: 13, weight: '700', family: '"Sarabun",sans-serif' },
           bodyColor: '#fff',
           bodyFont: { size: 12.5, family: '"Sarabun",sans-serif' },
           padding: 14,
           cornerRadius: 8,
-          borderColor: '#ffde55',
+          borderColor: '#e8a447',
           borderWidth: 1,
           boxPadding: 6,
           usePointStyle: true,
@@ -2296,7 +2566,7 @@ function renderLineageStack(lin) {
               return '\nรวมทั้งหมด: ' + total + ' จุด';
             }
           },
-          footerColor: '#ffde55',
+          footerColor: '#e8a447',
           footerFont: { size: 12, weight: '700', family: '"Sarabun",sans-serif' }
         },
         title: {
@@ -2334,7 +2604,7 @@ function renderDistrictChart(rows) {
       datasets: [{
         label: 'จุดปัญหารวม 3 ปี',
         data: top.map(e => e[1]),
-        backgroundColor: '#0d8cd8',
+        backgroundColor: '#50769F',
         borderRadius: 6,
       }]
     },
@@ -2354,7 +2624,7 @@ function renderDistrictChart(rows) {
         onComplete: function(){
           const ctx = this.ctx;
           ctx.font = '600 ' + (IS_MOBILE() ? '11px' : '12px') + ' "Sarabun", sans-serif';
-          ctx.fillStyle = '#005a9e';
+          ctx.fillStyle = (document.documentElement.getAttribute('data-theme') === 'dark') ? '#E2E8F0' : '#14304D';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
           this.data.datasets[0].data.forEach((val, i) => {
@@ -2384,6 +2654,28 @@ function solMeasures(r) {
   return m.length ? m.join(', ') : '-';
 }
 const locKey = r => (r.cluster_id !== null && r.cluster_id !== undefined) ? 'c' + r.cluster_id : (Number(r.latitude).toFixed(6) + ',' + Number(r.longitude).toFixed(6));
+// สถานะล่าสุดของจุดปัญหาทั้งหมด: จุดเดียวกัน (cluster_id) นับเป็น 1 จุด ใช้ระเบียนของปีล่าสุด
+function latestPoints(rows) {
+  const latest = {};
+  rows.forEach(r => {
+    const k = locKey(r);
+    if (!latest[k] || toInt(r.year) > toInt(latest[k].year)) latest[k] = r;
+  });
+  return Object.values(latest);
+}
+function latestStats(rows) {
+  const recs = latestPoints(rows);
+  const hasProg = r => r.progress_pct !== null && r.progress_pct !== undefined && r.progress_pct !== '';
+  const tracked = recs.filter(hasProg);
+  const nodata = recs.filter(r => !hasProg(r));
+  const bma = tracked.filter(isBmaRow), ext = tracked.filter(r => !isBmaRow(r));
+  return {
+    recs, total: recs.length, tracked, nodata, bma, ext,
+    complete: bma.filter(r => Number(r.progress_pct) === 100),
+    partial: bma.filter(r => { const p = Number(r.progress_pct); return p > 0 && p < 100; }),
+    zero: bma.filter(r => Number(r.progress_pct) === 0),
+  };
+}
 function locStats(tracked) {
   const m67 = new Set(tracked.filter(r => toInt(r.year) === 2567).map(locKey));
   const latest = {};
@@ -2405,15 +2697,11 @@ function renderLocationStatus(tracked) {
   if (!sum) return;
   const s = locStats(tracked);
   const pc = v => (v / s.n * 100).toFixed(1);
-  const n67 = tracked.filter(r => toInt(r.year) === 2567).length;
-  const n68 = tracked.filter(r => toInt(r.year) === 2568).length;
   sum.innerHTML = `
-    <p>รายการ ปี 2567 : <b>${n67} จุด</b> และ ปี 2568 : <b>${n68} จุด</b> (เฉพาะจุดของ กทม. — จุดนอกอำนาจ กทม. ไม่นำมาคิดเปอร์เซ็นต์)<br>
-    เป็นจุดที่ดำเนินการต่อเนื่อง <b>${s.cont} จุด</b><br>
-    รวมจุดปัญหาจราจร <b>${s.n} จุด</b> (จุดเดียวกันตามเกณฑ์พิกัดห่าง <20 ม. นับเป็นหนึ่ง)</p>
+    <p>รวมจุดปัญหาจราจรของ กทม. ที่ติดตามผล <b>${s.n} จุด</b> (จุดเดียวกันตามเกณฑ์พิกัดห่าง <20 ม. นับเป็นหนึ่ง)</p>
     <p>สถานะ (ล่าสุด) :
-    เสร็จสิ้น <b style="color:#00997a">${s.done} จุด (${pc(s.done)}%)</b> ·
-    อยู่ระหว่างดำเนินการ <b style="color:#e08600">${s.partial} จุด (${pc(s.partial)}%)</b> ·
+    เสร็จสิ้น <b style="color:#007744">${s.done} จุด (${pc(s.done)}%)</b> ·
+    อยู่ระหว่างดำเนินการ <b style="color:#b45309">${s.partial} จุด (${pc(s.partial)}%)</b> ·
     ติดปัญหาอุปสรรค <b style="color:#DC2626">${s.zero} จุด (${pc(s.zero)}%)</b></p>`;
 }
 function renderContinuity(tracked) {
@@ -2436,14 +2724,14 @@ function renderContinuity(tracked) {
     html += `<tr><td>${i + 1}</td>
       <td>${(p.r68.point_name || '-').toString().replace(/\n/g, ' ')}</td>
       <td>${p.r68.district || '-'}</td>
-      <td style="text-align:right; font-family:'JetBrains Mono',monospace;">${Number(p.r67.progress_pct).toFixed(0)}%</td>
-      <td style="text-align:right; font-family:'JetBrains Mono',monospace;">${Number(p.r68.progress_pct).toFixed(0)}%</td>
+      <td style="text-align:right; font-family:'Anuphan','Sarabun',sans-serif; font-variant-numeric:tabular-nums;">${Number(p.r67.progress_pct).toFixed(0)}%</td>
+      <td style="text-align:right; font-family:'Anuphan','Sarabun',sans-serif; font-variant-numeric:tabular-nums;">${Number(p.r68.progress_pct).toFixed(0)}%</td>
       <td><span class="tag ${p.cls}">${p.txt}</span></td></tr>`;
   });
   html += '</tbody>';
   tbl.innerHTML = html;
 }
-function renderStatusKPIs(tracked) {
+function renderStatusKPIs(tracked, L) {
   const total = tracked.length;
   const complete = tracked.filter(r => Number(r.progress_pct) === 100).length;
   const partial = tracked.filter(r => { const p = Number(r.progress_pct); return p > 0 && p < 100; }).length;
@@ -2452,16 +2740,14 @@ function renderStatusKPIs(tracked) {
   const pct = v => total ? ((v/total)*100).toFixed(1) : '0.0';
   const grid = document.getElementById('statusKpiGrid');
   const ls = locStats(tracked);
-  const n67 = tracked.filter(r => toInt(r.year) === 2567).length;
-  const n68 = tracked.filter(r => toInt(r.year) === 2568).length;
   const lpct = v => ls.n ? ((v / ls.n) * 100).toFixed(1) : '0.0';
   grid.innerHTML = `
-    <div class="kpi"><div class="lbl">ปี 2567</div><div class="val">${n67}</div><div class="hint">จุดของ กทม. ที่ติดตาม (นอกอำนาจ กทม. ไม่นำมาคิด)</div></div>
-    <div class="kpi"><div class="lbl">ปี 2568</div><div class="val">${n68}</div><div class="hint">จุดซ้ำปี 2567 : ${ls.cont} จุด</div></div>
-    <div class="kpi"><div class="lbl">รวมจุดปัญหาจราจร</div><div class="val">${ls.n}</div><div class="hint">จุดเดียวกัน (พิกัดห่าง <20 ม.) นับเป็นหนึ่ง</div></div>
-    <div class="kpi success"><div class="lbl">เสร็จสิ้น</div><div class="val">${ls.done}</div><div class="hint">${lpct(ls.done)}% · สถานะปีล่าสุด</div></div>
+    <div class="kpi"><div class="lbl">จุดปัญหาทั้งหมด</div><div class="val">${L.total}</div><div class="hint">จุดไม่ซ้ำตำแหน่ง (พิกัดห่าง &lt;20 ม. นับเป็นหนึ่ง)</div></div>
+    <div class="kpi"><div class="lbl">ติดตามผลแล้ว (กทม.)</div><div class="val">${ls.n}</div><div class="hint">ฐานคิดร้อยละ · ไม่รวมจุดนอกอำนาจ กทม. ${L.ext.length} จุด</div></div>
+    <div class="kpi success"><div class="lbl">เสร็จสิ้น</div><div class="val">${ls.done}</div><div class="hint">${lpct(ls.done)}% ของที่ติดตามผล</div></div>
     <div class="kpi warning"><div class="lbl">อยู่ระหว่างดำเนินการ</div><div class="val">${ls.partial}</div><div class="hint">${lpct(ls.partial)}% · ความคืบหน้า 1–99%</div></div>
     <div class="kpi danger"><div class="lbl">ติดปัญหาอุปสรรค</div><div class="val">${ls.zero}</div><div class="hint">${lpct(ls.zero)}% · ยังไม่สามารถเริ่มได้</div></div>
+    <div class="kpi"><div class="lbl">ยังไม่มีข้อมูลติดตาม</div><div class="val">${L.nodata.length}</div><div class="hint">จุดปี 2566 ก่อนคัดกรอง TE</div></div>
   `;
 }
 function renderStatusDonut(tracked) {
@@ -2474,7 +2760,7 @@ function renderStatusDonut(tracked) {
       labels: ['เสร็จสิ้น (100%)', 'อยู่ระหว่างดำเนินการ (1–99%)', 'ติดปัญหาอุปสรรค'],
       datasets: [{
         data: [complete, partial, notStarted],
-        backgroundColor: ['#00c08b', '#ffb449', '#DC2626'],
+        backgroundColor: ['#007744', '#e8a447', '#DC2626'],
         borderColor: '#fff', borderWidth: 2, hoverOffset: 8,
       }]
     },
@@ -2484,13 +2770,13 @@ function renderStatusDonut(tracked) {
       plugins: {
         legend: {
           position: IS_NARROW() ? 'bottom' : 'right',
-          labels: { font: { size: IS_MOBILE() ? 11 : 12, weight: '500' }, padding: 12, usePointStyle: true, boxWidth: 10, color: '#334155' }
+          labels: { font: { size: IS_MOBILE() ? 12 : 14, weight: '500' }, padding: 14, usePointStyle: true, boxWidth: 12, color: '#1e293b' }
         },
         tooltip: {
-          backgroundColor: 'rgba(15, 23, 42, 0.95)', titleColor: '#ffde55',
+          backgroundColor: 'rgba(15, 23, 42, 0.95)', titleColor: '#e8a447',
           titleFont: { size: 13, weight: '700', family: '"Sarabun",sans-serif' },
           bodyColor: '#fff', bodyFont: { size: 12.5, family: '"Sarabun",sans-serif' },
-          padding: 12, cornerRadius: 8, borderColor: '#ffde55', borderWidth: 1,
+          padding: 12, cornerRadius: 8, borderColor: '#e8a447', borderWidth: 1,
           callbacks: { label: ctx => { const v = ctx.raw, total = ctx.dataset.data.reduce((s,x)=>s+x,0); return `  ${v} จุด (${((v/total)*100).toFixed(1)}%)`; } }
         }
       },
@@ -2498,36 +2784,25 @@ function renderStatusDonut(tracked) {
     }
   });
 }
-function renderStatusYearChart(tracked) {
-  const byYear = { 2567: { complete:0, partial:0, notStarted:0, ext:0 }, 2568: { complete:0, partial:0, notStarted:0, ext:0 } };
-  tracked.forEach(r => {
-    const y = toInt(r.year); const p = Number(r.progress_pct);
-    if (!byYear[y]) return;
-    if (!isBmaRow(r)) { byYear[y].ext++; return; }   // นอกอำนาจ กทม. — แสดงแยก ไม่คิด %
-    if (p === 100) byYear[y].complete++; else if (p === 0) byYear[y].notStarted++; else byYear[y].partial++;
+function renderStatusZoneChart(L) {
+  const zones = {};
+  L.bma.forEach(r => {
+    const z = translateZone((r.zone || 'Unknown').toString());
+    zones[z] = zones[z] || { complete: 0, partial: 0, zero: 0 };
+    const p = Number(r.progress_pct);
+    if (p === 100) zones[z].complete++; else if (p === 0) zones[z].zero++; else zones[z].partial++;
   });
-  new Chart(document.getElementById('statusYearChart'), {
+  const names = Object.keys(zones).sort((a, b) => (zones[b].complete + zones[b].partial + zones[b].zero) - (zones[a].complete + zones[a].partial + zones[a].zero));
+  const ds = (label, key, color) => ({ label, data: names.map(n => zones[n][key]), backgroundColor: color, borderRadius: 4 });
+  new Chart(document.getElementById('statusZoneChart'), {
     type: 'bar',
-    data: {
-      labels: ['FY 2567', 'FY 2568'],
-      datasets: [
-        { label: 'เสร็จสิ้น', data: [byYear[2567].complete, byYear[2568].complete], backgroundColor: '#00c08b', borderRadius: 6 },
-        { label: 'อยู่ระหว่างดำเนินการ', data: [byYear[2567].partial, byYear[2568].partial], backgroundColor: '#ffb449', borderRadius: 6 },
-        { label: 'ติดปัญหาอุปสรรค', data: [byYear[2567].notStarted, byYear[2568].notStarted], backgroundColor: '#DC2626', borderRadius: 6 },
-        { label: 'นอกอำนาจ กทม. (ไม่นำมาคิด %)', data: [byYear[2567].ext, byYear[2568].ext], backgroundColor: '#94A3B8', borderRadius: 6 },
-      ]
-    },
+    data: { labels: names, datasets: [ds('เสร็จสิ้น', 'complete', '#007744'), ds('อยู่ระหว่างดำเนินการ', 'partial', '#e8a447'), ds('ติดปัญหาอุปสรรค', 'zero', '#DC2626')] },
     options: {
-      responsive: true, maintainAspectRatio: false,
-      layout: { padding: { top: 12 } },
-      plugins: {
-        legend: { position: 'top', labels: { font: { size: IS_MOBILE() ? 10.5 : 12 }, boxWidth: 12, usePointStyle: true } },
-        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} จุด` } }
-      },
-      scales: {
-        x: { stacked: true, grid: { display: false }, ticks: { font: { size: IS_MOBILE() ? 11 : 13, weight: '600' } } },
-        y: { stacked: true, beginAtZero: true, grid: { color: '#E2E8F0' }, ticks: { font: { size: IS_MOBILE() ? 11 : 12 } } }
-      }
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { font: { size: IS_MOBILE() ? 11.5 : 13 }, boxWidth: 12, usePointStyle: true } },
+        tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.parsed.x} จุด` } } },
+      scales: { x: { stacked: true, beginAtZero: true, grid: { color: '#E5E7EB' }, ticks: { precision: 0 }, title: { display: true, text: 'จำนวนจุด' } },
+                y: { stacked: true, grid: { display: false }, ticks: { font: { size: IS_MOBILE() ? 12 : 13, weight: '600' } } } }
     }
   });
 }
@@ -2555,60 +2830,23 @@ function renderOpsSummary(rows) {
   const s67 = opsStats(rows, 2567), s68 = opsStats(rows, 2568);
   const pct = (n, t) => t ? ((n / t) * 100).toFixed(1) : '0.0';
 
-  // --- ผลแล้วเสร็จแยกตามหน่วยงาน: กทม. vs นอกอำนาจ กทม. (แสดงเฉพาะปีที่ระบุหน่วยงานครบทุกจุด) ---
-  const agencyBlock = s => {
-    const grp = (name, list, color) => {
-      if (!list.length) return '';
-      const done = list.filter(r => Number(r.progress_pct) === 100).length;
-      const p = pct(done, list.length);
-      return `<div style="margin-bottom:7px;">
-        <div style="display:flex; justify-content:space-between; font-size:.85rem;">
-          <span><i style="display:inline-block; width:10px; height:10px; border-radius:3px; background:${color}; margin-right:6px;"></i>${name} — ${list.length} จุด</span>
-          <span style="font-family:'JetBrains Mono',monospace;"><b>${done}</b> จุด (${p}%)</span>
-        </div>
-        <div style="height:8px; border-radius:4px; background:var(--line-soft); overflow:hidden; margin-top:3px;">
-          <span style="display:block; height:100%; width:${p}%; background:${color};"></span>
-        </div>
-      </div>`;
-    };
-    const ag = r => (r.agency_main || '').toString().trim();
-    const bma = s.allRows.filter(r => ag(r) === 'กทม.');
-    const ext = s.allRows.filter(r => ag(r) && ag(r) !== 'กทม.');
-    const unk = s.allRows.filter(r => !ag(r));
-    const extNames = [...new Set(ext.map(ag))].map(a => ({'กรมทางหลวง':'ทล.','กรมทางหลวงชนบท':'ทช.','การทางพิเศษแห่งประเทศไทย':'กทพ.','การรถไฟแห่งประเทศไทย':'รฟท.'}[a] || a)).join('/');
-    return `<div style="margin-top:12px; border-top:1px dashed var(--line); padding-top:10px;">
-      <div style="font-size:.86rem; font-weight:600; color:var(--ink-soft); margin-bottom:7px;">งานแล้วเสร็จ (100%) แยกตามหน่วยงานรับผิดชอบ</div>
-      ${grp('กทม.', bma, 'var(--brand)')}
-      ${grp(`นอกอำนาจ กทม.${extNames ? ' (' + extNames + ')' : ''}`, ext, '#64748B')}
-      ${grp('ยังไม่ระบุหน่วยงาน', unk, '#94A3B8')}
-    </div>`;
-  };
-  s67.agencyBlock = agencyBlock(s67);
-  s68.agencyBlock = agencyBlock(s68);
-
-  // --- Year summary cards ---
-  const card = s => `
+  const L = latestStats(rows);
+  const bn = L.bma.length;
+  const segs = [[L.complete.length, 'var(--success)', 'เสร็จสิ้น'], [L.partial.length, 'var(--accent)', 'อยู่ระหว่างดำเนินการ'], [L.zero.length, 'var(--danger)', 'ติดปัญหาอุปสรรค']];
+  const latestCard = `
     <div class="ops-card">
-      <h4>ปีงบประมาณ ${s.year} (${s.year - 543})</h4>
-      <div class="ops-sub">จุดของ กทม. ที่ติดตามสถานะ ${s.total} จุด · นอกอำนาจ กทม. ${s.ext.length} จุด (ไม่นำมาคิด %)</div>
-      <div class="ops-bar">
-        <span style="width:${pct(s.complete.length, s.total)}%; background:var(--success);" title="เสร็จสิ้น ${s.complete.length} จุด"></span>
-        <span style="width:${pct(s.partial.length, s.total)}%; background:var(--warning);" title="อยู่ระหว่างดำเนินการ ${s.partial.length} จุด"></span>
-        <span style="width:${pct(s.zero.length, s.total)}%; background:var(--danger);" title="ติดปัญหาอุปสรรค ${s.zero.length} จุด"></span>
-      </div>
-      <div class="ops-legend">
-        <span><i style="background:var(--success)"></i>เสร็จสิ้น 100% — ${s.complete.length} จุด</span>
-        <span><i style="background:var(--warning)"></i>อยู่ระหว่างดำเนินการ — ${s.partial.length} จุด</span>
-        <span><i style="background:var(--danger)"></i>ติดปัญหาอุปสรรค — ${s.zero.length} จุด</span>
-      </div>
+      <h4>สถานะล่าสุดของจุดปัญหา</h4>
+      <div class="ops-sub">จุดไม่ซ้ำตำแหน่งทั้งหมด ${L.total} จุด · จุดของ กทม. ที่ติดตามผลแล้ว ${bn} จุด (ใช้สถานะของปีล่าสุดที่จุดนั้นปรากฏ)</div>
+      <div class="ops-bar">${segs.map(([n, c, t]) => `<span style="width:${pct(n, bn)}%; background:${c};" title="${t} ${n} จุด"></span>`).join('')}</div>
+      <div class="ops-legend">${segs.map(([n, c, t]) => `<span><i style="background:${c}"></i>${t} — ${n} จุด (${pct(n, bn)}%)</span>`).join('')}</div>
       <div class="ops-stats">
-        <div class="ops-stat"><b style="color:var(--brand)">${s.done}</b><small>ดำเนินการแล้ว<br>(≥ 1 มาตรการ)</small></div>
-        <div class="ops-stat"><b style="color:var(--success)">${pct(s.done, s.total)}%</b><small>ของจุดทั้งหมด<br>ในปีนั้น</small></div>
-        <div class="ops-stat"><b style="color:var(--danger)">${s.zero.length}</b><small>ยังไม่ได้ดำเนินการ</small></div>
+        <div class="ops-stat"><b style="color:var(--success)">${pct(L.complete.length, bn)}%</b><small>เสร็จสิ้น<br>(${L.complete.length} จาก ${bn} จุด)</small></div>
+        <div class="ops-stat"><b style="color:var(--warning)">${L.partial.length + L.zero.length}</b><small>ต้องเร่งรัด<br>(กำลังดำเนินการ + ติดอุปสรรค)</small></div>
+        <div class="ops-stat"><b style="color:var(--steel)">${L.ext.length}</b><small>นอกอำนาจ กทม.<br>(ไม่นำมาคิด %)</small></div>
+        <div class="ops-stat"><b style="color:var(--steel)">${L.nodata.length}</b><small>ยังไม่มีข้อมูลติดตาม<br>(จุดปี 2566 ก่อนคัดกรอง TE)</small></div>
       </div>
-      ${s.agencyBlock || ''}
     </div>`;
-  wrapCards.innerHTML = card(s67) + card(s68);
+  wrapCards.innerHTML = latestCard;
 
   // --- KPI: จำนวนจุดที่ดำเนินการแล้ว รวม 3 ปี (ตัดตำแหน่งซ้ำ ≤ 250 ม.) ---
   const doneRecs = rows.filter(r => r.progress_pct != null && Number(r.progress_pct) > 0 && r.latitude && r.longitude);
@@ -2671,20 +2909,30 @@ function renderOpsSummary(rows) {
   const review68 = s68.zero.length + s68.partial.length;
   const fill = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
 
-  const headline = `ปีงบประมาณ 2567 ดำเนินการแล้ว <strong>${s67.done} จาก ${s67.total} จุด (${pct(s67.done, s67.total)}%)</strong>
-    และปีงบประมาณ 2568 ดำเนินการแล้ว <strong>${s68.done} จาก ${s68.total} จุด (${pct(s68.done, s68.total)}%)</strong>
-    — คงเหลือจุดที่ต้องเร่งรัด/ทบทวนมาตรการ <strong>${review68} จุด</strong>\n    <span style="font-size:.85em; color:var(--ink-soft);">(คิดเฉพาะจุดของ กทม. — จุดนอกอำนาจ กทม. ${s67.ext.length + s68.ext.length} จุด ไม่นำมาคิดเปอร์เซ็นต์)</span>`;
+  const cN = L.complete.length, rv = L.partial.length + L.zero.length;
+  const headline = `จากจุดปัญหาไม่ซ้ำตำแหน่ง <strong>${L.total} จุด</strong> จุดของ กทม. ที่ติดตามผลแล้ว ${bn} จุด มีสถานะล่าสุด
+    <strong>เสร็จสิ้น ${cN} จุด (${pct(cN, bn)}%)</strong> อีก ${L.partial.length} จุดอยู่ระหว่างดำเนินการ และ ${L.zero.length} จุดติดปัญหาอุปสรรค — <strong>ต้องเร่งรัด/ทบทวนมาตรการ ${rv} จุด</strong>
+    <span class="exec-note">จุดนอกอำนาจ กทม. ${L.ext.length} จุด ไม่นำมาคิดร้อยละ · อีก ${L.nodata.length} จุดเป็นจุดปี 2566 ที่ยังไม่มีข้อมูลติดตาม</span>`;
   const bigCards = `
-    <div class="exec-big green"><b>${pct(s67.done, s67.total)}%</b><small>ผลงานปี 2567<br>(${s67.done}/${s67.total} จุด)</small></div>
-    <div class="exec-big green"><b>${pct(s68.done, s68.total)}%</b><small>ผลงานปี 2568<br>(${s68.done}/${s68.total} จุด)</small></div>
-    <div class="exec-big amber"><b>${review68}</b><small>จุดต้องเร่งรัด/ทบทวนมาตรการ<br>(ติดปัญหาอุปสรรค ${s68.zero.length} + อยู่ระหว่างดำเนินการ ${s68.partial.length})</small></div>
-    <div class="exec-big red"><b>${chronic}</b><small>จุดที่ดำเนินงานต่อเนื่อง 3 ปี<br>ต้องแก้ไขเชิงโครงสร้าง</small></div>`;
+    <div class="exec-big green"><b>${pct(cN, bn)}%</b><small><strong>เสร็จสิ้น (สถานะล่าสุด)</strong><br>${cN} จาก ${bn} จุดที่ติดตามผล</small></div>
+    <div class="exec-big amber"><b>${rv}</b><small><strong>จุดที่ต้องเร่งรัด</strong><br>ติดปัญหาอุปสรรค ${L.zero.length} + กำลังดำเนินการ ${L.partial.length}</small></div>
+    <div class="exec-big grey"><b>${L.nodata.length}</b><small><strong>ยังไม่มีข้อมูลติดตาม</strong><br>จุดที่ปรากฏเฉพาะปี 2566 ก่อนคัดกรอง TE</small></div>`;
+  const heroPart = (n, color) => `<span style="width:${bn ? (n / bn * 100) : 0}%;background:${color}"></span>`;
+  const heroHtml = `
+    <div class="hs-big"><b>${pct(cN, bn)}%</b><span>เสร็จสิ้นแล้ว (${cN} จาก ${bn} จุด)</span></div>
+    <div class="hs-bar" role="img" aria-label="สัดส่วนสถานะล่าสุด">${heroPart(cN, '#86efac')}${heroPart(L.partial.length, '#e8a447')}${heroPart(L.zero.length, '#f87171')}</div>
+    <ul class="hs-list">
+      <li><i style="background:#86efac"></i>เสร็จสิ้น<b>${cN}</b></li>
+      <li><i style="background:#e8a447"></i>กำลังดำเนินการ<b>${L.partial.length}</b></li>
+      <li><i style="background:#f87171"></i>ติดปัญหาอุปสรรค<b>${L.zero.length}</b></li>
+    </ul>`;
   const points = '';
 
   fill('execHeadline', headline);  fill('execHeadline2', headline);
   fill('execBigCards', bigCards);  fill('execBigCards2', bigCards);
   fill('execPoints', points);      fill('execPoints2', points);
-  fill('execYearCards', card(s67) + card(s68));
+  fill('heroStatus', heroHtml);
+  const roadsEl = document.getElementById('kpiRoads'); if (roadsEl) roadsEl.textContent = chronic;
 
   // รายชื่อจุดที่ยังไม่ได้ดำเนินการ — ย้ายไปแสดงที่แท็บ "สถานะ · Status" เพียงที่เดียว เพื่อไม่ให้ข้อมูลซ้ำซ้อน
   wrapQA.innerHTML = '';
@@ -2710,7 +2958,7 @@ async function renderDataAsOf() {
 function setPrintDate() {
   const d = new Date();
   const opts = { year: 'numeric', month: 'long', day: 'numeric' };
-  const txt = 'พิมพ์เมื่อ / Generated: ' + d.toLocaleDateString('th-TH', opts);
+  const txt = 'พิมพ์เมื่อ / Generated: ' + d.toLocaleDateString('th-TH-u-nu-latn', opts);
   ['printDate', 'execPrintDate'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.textContent = txt;
@@ -2719,9 +2967,10 @@ function setPrintDate() {
 function renderStatusTab(rows) {
   const trackedAll = rows.filter(r => r.progress_pct !== null && r.progress_pct !== undefined);
   const tracked = trackedAll.filter(isBmaRow);   // ฐานคิด % = จุดของ กทม. เท่านั้น
-  renderStatusKPIs(tracked);
+  const L = latestStats(rows);
+  renderStatusKPIs(tracked, L);
   renderStatusDonut(tracked);
-  renderStatusYearChart(trackedAll);
+  renderStatusZoneChart(L);
   setPrintDate();
 }
 
@@ -2738,7 +2987,7 @@ function regResultText(p) {
   if (s === 'done') return '<span class="tag tag-green">ดำเนินการแล้วเสร็จ</span>';
   if (s === 'partial') return `<span class="tag tag-amber">อยู่ระหว่างดำเนินการ (${Number(p).toFixed(0)}%)</span>`;
   if (s === 'notstarted') return '<span class="tag tag-red">ยังมิได้ดำเนินการ</span>';
-  return '<span class="tag tag-blue">รวบรวมเข้าบัญชีปัญหา (ปีตั้งต้น)</span>';
+  return '<span class="tag tag-blue">ยังไม่มีข้อมูลติดตาม</span>';
 }
 function regApproach(r) {
   const m = solMeasures(r);
@@ -2749,21 +2998,18 @@ function renderRegister(rows) {
   const tblEl = document.getElementById('registerTable');
   const countEl = document.getElementById('regCount');
   if (!tblEl) return;
-  const data = rows.slice().sort((a, b) =>
-    (toInt(a.year) - toInt(b.year)) ||
-    (a.district || '').localeCompare(b.district || '', 'th'));
+  const data = latestPoints(rows).sort((a, b) =>
+    (a.district || '').localeCompare(b.district || '', 'th') || (a.point_name || '').toString().localeCompare((b.point_name || '').toString(), 'th'));
 
   const build = () => {
-    const yF = document.getElementById('regYear').value;
     const sF = document.getElementById('regStatus').value;
     const q = (document.getElementById('regSearch').value || '').trim().toLowerCase();
     const list = data.filter(r =>
-      (yF === 'all' || String(toInt(r.year)) === yF) &&
       (sF === 'all' || regStatusOf(r.progress_pct) === sF) &&
       (!q || `${r.point_name || ''} ${r.district || ''} ${r.road || ''}`.toLowerCase().includes(q)));
 
     let html = `<thead><tr>
-      <th style="width:38px;">ลำดับ</th><th style="width:60px;">ปีงบฯ</th>
+      <th style="width:38px;">ลำดับ</th><th style="width:90px;">ปีงบฯ ล่าสุด</th>
       <th>จุด/บริเวณที่มีปัญหา</th><th style="width:92px;">เขต</th>
       <th style="width:110px;">หน่วยงานหลัก</th><th>แนวทางดำเนินการ (มาตรการ)</th>
       <th style="width:150px;">ผลการดำเนินการ</th></tr></thead><tbody>`;
@@ -2780,10 +3026,10 @@ function renderRegister(rows) {
     });
     html += '</tbody>';
     tblEl.innerHTML = html;
-    if (countEl) countEl.textContent = `แสดง ${list.length} รายการ จากทั้งหมด ${data.length} รายการ`;
+    if (countEl) countEl.textContent = `แสดง ${list.length} จุด จากทั้งหมด ${data.length} จุด (นับจุดเดียวกันข้ามปีเป็น 1 จุด)`;
   };
 
-  ['regYear', 'regStatus'].forEach(id => {
+  ['regStatus'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('change', build);
   });
@@ -2794,9 +3040,8 @@ function renderRegister(rows) {
   const headEl = document.getElementById('regPrintHead');
   if (printBtn) printBtn.addEventListener('click', () => {
     if (headEl) {
-      const d = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
-      const yF = document.getElementById('regYear').value;
-      const yTxt = yF === 'all' ? 'ปีงบประมาณ 2566–2568' : 'ปีงบประมาณ ' + yF;
+      const d = new Date().toLocaleDateString('th-TH-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' });
+      const yTxt = 'สถานะล่าสุด';
       headEl.innerHTML = `<h3>ตารางแสดงข้อมูลรายจุดปัญหาจราจรและผลการดำเนินการ · ${yTxt}</h3>
         <div class="sub">สำนักการจราจรและขนส่ง กรุงเทพมหานคร · จัดทำโดย กลุ่มงานสถิติและวิจัย กองนโยบายและแผนงาน · พิมพ์เมื่อ ${d}</div>`;
     }
@@ -2807,7 +3052,7 @@ function renderRegister(rows) {
 }
 
 // ============== MAP ==============
-const STATUS_COLORS = { done: '#00c08b', partial: '#ffb449', notstarted: '#DC2626', nodata: '#94A3B8' };
+const STATUS_COLORS = { done: '#007744', partial: '#e8a447', notstarted: '#DC2626', nodata: '#94A3B8' };
 const STATUS_LABELS = { done: 'เสร็จสิ้น (100%)', partial: 'อยู่ระหว่างดำเนินการ', notstarted: 'ติดปัญหาอุปสรรค', nodata: 'ยังไม่มีข้อมูลติดตาม (ปี 2566)' };
 function pointStatus(p) {
   if (p === null || p === undefined || p === '') return 'nodata';
@@ -2826,15 +3071,19 @@ function renderMap(geoJson) {
   }).addTo(map);
 
   // เตรียมข้อมูลจุด
-  const pts = [];
+  const ptsAll = [];
   geoJson.features.forEach(f => {
     if (!f.geometry || !Array.isArray(f.geometry.coordinates)) return;
     const [lon, lat] = f.geometry.coordinates;
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
     const props = f.properties || {};
-    pts.push({ lat, lon, year: toInt(props.year), status: pointStatus(props.progress_pct), constr: props.status_group === 'พื้นที่ก่อสร้างรถไฟฟ้า', props });
+    ptsAll.push({ lat, lon, year: toInt(props.year), key: locKey({ cluster_id: props.cluster_id, latitude: lat, longitude: lon }), status: pointStatus(props.progress_pct), constr: props.status_group === 'พื้นที่ก่อสร้างรถไฟฟ้า', props });
   });
 
+  // แสดงเฉพาะระเบียนล่าสุดของแต่ละจุด (จุดเดียวกันข้ามปีนับเป็น 1 จุด)
+  const latestByKey = {};
+  ptsAll.forEach(p => { if (!latestByKey[p.key] || p.year > latestByKey[p.key].year) latestByKey[p.key] = p; });
+  const pts = Object.values(latestByKey);
   const markerLayer = L.layerGroup().addTo(map);
   let heatLayer = null;
 
@@ -2843,7 +3092,7 @@ function renderMap(geoJson) {
     const prog = (pr.progress_pct === null || pr.progress_pct === undefined || pr.progress_pct === '')
       ? 'ยังไม่มีข้อมูลติดตาม' : Number(pr.progress_pct).toFixed(0) + '%';
     return `<strong>${pr.point_name || 'ไม่ระบุ'}</strong><br/>`
-      + `ปีงบประมาณ: <b>${pr.year || '-'}</b><br/>`
+      + `ปีงบประมาณล่าสุดที่ปรากฏ: <b>${pr.year || '-'}</b><br/>`
       + `สถานะ: <b style="color:${STATUS_COLORS[p.status]}">${STATUS_LABELS[p.status]}</b><br/>`
       + `ความคืบหน้า: <b>${prog}</b><br/>`
       + `เขต: ${pr.district || '-'} · โซน: ${translateZone(pr.zone || 'Unknown')}<br/>`
@@ -2876,13 +3125,11 @@ function renderMap(geoJson) {
 
   const draw = () => {
     const mode = document.getElementById('mapMode').value;
-    const yF = document.getElementById('mapYear').value;
     const sF = document.getElementById('mapStatus').value;
     // ซ่อนตัวกรองสถานะเมื่ออยู่โหมด heat (heatmap ใช้ทุกจุด)
     document.getElementById('statusFilterWrap').style.display = mode === 'heat' ? 'none' : '';
 
     const sel = pts.filter(p =>
-      (yF === 'all' || String(p.year) === yF) &&
       (mode === 'heat' || sF === 'all' || p.status === sF));
 
     markerLayer.clearLayers();
@@ -2906,7 +3153,7 @@ function renderMap(geoJson) {
     updateLegend(mode);
   };
 
-  ['mapMode', 'mapYear', 'mapStatus'].forEach(id => {
+  ['mapMode', 'mapStatus'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('change', draw);
   });
@@ -2916,7 +3163,7 @@ function renderMap(geoJson) {
 // ============== INIT ==============
 // ============== PENDING UPDATE (ก.ค. 2569) ==============
 const PENDING_GROUP_COLORS = {
-  'เสร็จสิ้น': '#00c08b', 'อยู่ระหว่างดำเนินการ': '#ffb449', 'ติดปัญหาอุปสรรค': '#DC2626',
+  'เสร็จสิ้น': '#007744', 'อยู่ระหว่างดำเนินการ': '#e8a447', 'ติดปัญหาอุปสรรค': '#DC2626',
 };
 function renderPendingUpdate(allRows) {
   const el = document.getElementById('pendingGroupChart');
@@ -2949,7 +3196,7 @@ function renderPendingUpdate(allRows) {
     const col = PENDING_GROUP_COLORS[r['สถานะ']] || '#94A3B8';
     html += `<tr>
       <td>${r['ลำดับ']}</td><td>${r['ปี']}</td><td>${r['ชื่อจุด']}</td><td>${r['เขต']}</td><td>${r['ผู้รับผิดชอบ']}</td>
-      <td style="text-align:right; font-family:'JetBrains Mono',monospace;">${r['คืบหน้า (%)'] !== undefined && r['คืบหน้า (%)'] !== null ? Number(r['คืบหน้า (%)']).toFixed(0) + '%' : '-'}</td>
+      <td style="text-align:right; font-family:'Anuphan','Sarabun',sans-serif; font-variant-numeric:tabular-nums;">${r['คืบหน้า (%)'] !== undefined && r['คืบหน้า (%)'] !== null ? Number(r['คืบหน้า (%)']).toFixed(0) + '%' : '-'}</td>
       <td><span class="tag" style="background:${col}1A; color:${col}; border:1px solid ${col}55;">${r['สถานะ']}</span></td>
       <td>${r['หมายเหตุ'] || '-'}</td>
     </tr>`;
@@ -2966,6 +3213,7 @@ async function init() {
       fetchJson('data/sheets/11_Corridors.json'),
       fetchJson('data/sheets/13_Pending_Update.json').catch(() => null),
     ]);
+    fetchJson('data/timeline_summary.json').then(renderJourney).catch(() => { const j = document.getElementById('jSub'); if (j) j.textContent = 'ไม่สามารถโหลด data/timeline_summary.json'; });
 
     const byYear = { 2566: 0, 2567: 0, 2568: 0 };
     combinedRows.forEach(r => {
@@ -2974,12 +3222,6 @@ async function init() {
     });
 
     // KPIs — Year counts (from data)
-    document.getElementById('kpi66').textContent = byYear[2566];
-    document.getElementById('kpi67').textContent = byYear[2567];
-    document.getElementById('kpi68').textContent = byYear[2568];
-    document.getElementById('heroK1').textContent = byYear[2566];
-    document.getElementById('heroK2').textContent = byYear[2567];
-    document.getElementById('heroK3').textContent = byYear[2568];
 
     // คำนวณ lineage (จับคู่จุดข้ามปีด้วยพิกัด ≤ 250 ม.) — ใช้เป็นแหล่งข้อมูลเดียวสำหรับทุกส่วน
     const lineage = computeLineage(combinedRows);
@@ -2988,20 +3230,17 @@ async function init() {
     const persistent3yr = lineage.tri.length;
     const persEl = document.getElementById('kpiPers');
     if (persEl) persEl.textContent = persistent3yr;
-    const heroK4 = document.getElementById('heroK4');
-    if (heroK4) heroK4.textContent = persistent3yr;
 
     // KPIs — แนวถนนปัญหาต่อเนื่อง (DBSCAN corridors ที่พบครบ 3 ปี)
     const persistentCorridors = corridors.filter(c => Number(c.n_years) >= 3).length;
     const corrEl = document.getElementById('kpiCorr');
     if (corrEl) corrEl.textContent = persistentCorridors;
-    const heroK5 = document.getElementById('heroK5');
-    if (heroK5) heroK5.textContent = persistentCorridors;
 
     // Key Policy Findings — ตัวเลขดึงจากการคำนวณจริง (กันไม่ให้ขัดแย้งกับ KPI)
     const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
     setTxt('findPers', persistent3yr);
     setTxt('findCorr', persistentCorridors);
+    setTxt('findCorrAll', corridors.length);
 
     // Timeline — ตัวเลขดึงจากการคำนวณจริง ให้ตรงกับ KPI ทุกส่วน
     const districtCount = new Set(combinedRows.map(r => (r.district || '').toString().trim()).filter(Boolean)).size;
@@ -3016,14 +3255,12 @@ async function init() {
     renderHotspots(combinedRows);
     renderCorridors(corridors);
     renderZoneChart(combinedRows);
-    renderTrendChart(byYear);
     renderLineageStack(lineage);
     renderPointHistory(lineage);
     renderDistrictChart(combinedRows);
     renderStatusTab(combinedRows);
     const trackedRows = combinedRows.filter(r => [2567, 2568].includes(toInt(r.year)) && r.progress_pct !== null && r.progress_pct !== undefined);
     renderLocationStatus(trackedRows.filter(isBmaRow));   // ฐานคิด % = จุดของ กทม.
-    renderContinuity(trackedRows);
     if (pendingRows) renderPendingUpdate(pendingRows);
     renderRegister(combinedRows);
     renderOpsSummary(combinedRows);
