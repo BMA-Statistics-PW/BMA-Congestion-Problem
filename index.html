@@ -1720,6 +1720,7 @@ footer { background: linear-gradient(180deg, var(--brand-deep) 0%, #0D2238 100%)
               <option value="done">ดำเนินการแล้วเสร็จ</option>
               <option value="partial">อยู่ระหว่างดำเนินการ</option>
               <option value="notstarted">ยังมิได้ดำเนินการ</option>
+              <option value="ext">นอกอำนาจ กทม. (ไม่นำมาคิด %)</option>
               <option value="nodata">ยังไม่มีข้อมูลติดตาม (ปี 2566)</option>
             </select>
           </div>
@@ -2930,6 +2931,15 @@ function regResultText(p) {
   if (s === 'notstarted') return '<span class="tag tag-red">ยังมิได้ดำเนินการ</span>';
   return '<span class="tag tag-blue">ยังไม่มีข้อมูลติดตาม</span>';
 }
+const AGENCY_DISPLAY = { 'ทล.': 'กรมทางหลวง', 'ทช.': 'กรมทางหลวงชนบท' };
+const regAgency = r => { const a = String(r.agency_main || '').trim(); return AGENCY_DISPLAY[a] || a || 'ยังไม่ระบุ'; };
+const regHasProg = r => r.progress_pct !== null && r.progress_pct !== undefined && r.progress_pct !== '';
+// หมวดของจุดในตาราง: จุดนอกอำนาจ กทม. ที่มีข้อมูลติดตามไม่นำมาคิด % จึงแยกหมวดของตัวเอง ไม่ปนกับ "ยังมิได้ดำเนินการ" ของ กทม.
+const regCat = r => (regHasProg(r) && !isBmaRow(r)) ? 'ext' : regStatusOf(r.progress_pct);
+function regResultCell(r) {
+  if (regCat(r) === 'ext') return '<span class="tag tag-blue">นอกอำนาจ กทม. (ไม่นำมาคิด %)</span>';
+  return regResultText(r.progress_pct) + (isExcluded(r) ? '<br/><small style="color:var(--steel);">ไม่นับเป็นจุดติดตามผล</small>' : '');
+}
 function regApproach(r) {
   const m = solMeasures(r);
   if (m && m !== '-') return m;
@@ -2946,7 +2956,7 @@ function renderRegister(rows) {
     const sF = document.getElementById('regStatus').value;
     const q = (document.getElementById('regSearch').value || '').trim().toLowerCase();
     const list = data.filter(r =>
-      (sF === 'all' || (!isExcluded(r) && regStatusOf(r.progress_pct) === sF)) &&
+      (sF === 'all' || (!isExcluded(r) && regCat(r) === sF)) &&
       (!q || `${r.point_name || ''} ${r.district || ''} ${r.road || ''}`.toLowerCase().includes(q)));
 
     let html = `<thead><tr>
@@ -2960,9 +2970,9 @@ function renderRegister(rows) {
         <td>${toInt(r.year)}</td>
         <td>${(r.point_name || '-').toString().replace(/\n/g, ' ')}</td>
         <td>${r.district || '-'}</td>
-        <td>${r.agency_main || 'ยังไม่ระบุ'}</td>
+        <td>${regAgency(r)}</td>
         <td>${regApproach(r)}</td>
-        <td>${regResultText(r.progress_pct)}${isExcluded(r) ? '<br/><small style="color:var(--steel);">ไม่นับเป็นจุดติดตามผล</small>' : ''}</td>
+        <td>${regResultCell(r)}</td>
       </tr>`;
     });
     html += '</tbody>';
