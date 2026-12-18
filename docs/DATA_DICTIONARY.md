@@ -1,6 +1,6 @@
 # Data Dictionary — `data/combined_data.json`
 
-ชุดข้อมูลรวม 3 ปี (470 รายการ) · โครงสร้างเดียวกันกับ `data/sheets/08_Combined_Data.json`, `data/all_points.geojson` (properties), และ `data.xlsx` ชีต `08_Combined Data` · ปรับปรุงล่าสุด 10 ก.ค. 2569
+ชุดข้อมูลรวม 3 ปี (470 รายการ) · โครงสร้างเดียวกันกับ `data/sheets/08_Combined_Data.json`, `data/all_points.geojson` (properties), และ `data.xlsx` ชีต `08_Combined Data` · ปรับปรุงล่าสุด 18 ธ.ค. 2569
 
 | Field | ชนิด | คอลัมน์ต้นทาง (ไฟล์รวม 3 ปี) | คำอธิบาย |
 |---|---|---|---|
@@ -29,6 +29,7 @@
 
 - `all_points.geojson`: properties มีทุก field ยกเว้น `latitude`/`longitude` (อยู่ใน `geometry.coordinates` เป็น `[lon, lat]`) — **ห้ามเพิ่ม lat/lon เข้า properties**
 - สถานีตำรวจและ Overlap อยู่ในไฟล์ต้นทาง ยังไม่ถูกนำเข้าชั้นข้อมูลนี้ (คงโครงสร้างเดิมเพื่อความเข้ากันได้ของ dashboard)
+- ไฟล์เสริมที่ดูแลด้วยมือ (ไม่ได้สร้างจาก `rebuild_data.py`): `data/timeline_summary.json` (ตัวเลขตามภาพ Timeline) และ `data/scope_exclusions.json` (`cluster_id` ที่ไม่นับเป็นจุดติดตามผล: 22, 363 → ฐาน กทม. = 125 จุด)
 - เกณฑ์สถานะจาก `progress_pct` (ยืนยัน 10 ก.ค. 2569): `100` = เสร็จสิ้น · `1–99` = อยู่ระหว่างดำเนินการ · `0` = ติดปัญหาอุปสรรค
 
 ---

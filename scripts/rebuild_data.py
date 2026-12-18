@@ -24,7 +24,8 @@ def fnum(v):
     return float(v)
 def stxt(v):
     if v is None: return None
-    s=str(v); return s if s.strip()!='' else None
+    s=str(v).translate(str.maketrans('๐๑๒๓๔๕๖๗๘๙','0123456789'))  # ใช้เลขอารบิกเท่านั้น
+    return s if s.strip()!='' else None
 def nname(s):
     if not s: return ''
     return re.sub(r'[\s\(\)\-\–\.]','',unicodedata.normalize('NFC',str(s)))
