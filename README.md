@@ -1,9 +1,9 @@
-# BMA Congestion Analysis — Spatial Lineage Dashboard
+# BMA Congestion Analysis — การดำเนินงานแก้ไขจุดปัญหาจราจรติดขัด กทม.
 
-**FY 2566–2568 (2023–2025)** · Portfolio Project by © Prapawadee W.
+**ปีงบประมาณ 2566–2568 (2023–2025)** · Portfolio Project by © Prapawadee W.
 
-[![Made by](https://img.shields.io/badge/Made_by-Prapawadee_W.-0073ce)](#)
-[![Org](https://img.shields.io/badge/Org-BMA_Traffic_%26_Transportation-0d8cd8)](#)
+[![Made by](https://img.shields.io/badge/Made_by-Prapawadee_W.-204268)](#)
+[![Org](https://img.shields.io/badge/Org-BMA_Traffic_%26_Transportation-204268)](#)
 [![Stack](https://img.shields.io/badge/Stack-Python_%7C_Chart.js_%7C_Leaflet-6fa7e3)](#)
 [![Map](https://img.shields.io/badge/Map-OpenStreetMap_(ODbL)-success)](https://www.openstreetmap.org/copyright)
 
@@ -11,25 +11,152 @@
 
 ## 📋 ภาพรวม / Overview
 
-Dashboard เชิงโต้ตอบ (Interactive) เพื่อแสดงผลการวิเคราะห์จุดปัญหาการจราจรติดขัดในกรุงเทพมหานคร
-ครอบคลุมปีงบประมาณ 2566–2568 โดยมีจุดเน้น:
+Dashboard เชิงโต้ตอบ (ไฟล์ HTML ไฟล์เดียว) สำหรับติดตามผลการแก้ไขจุดปัญหาจราจรติดขัดในกรุงเทพมหานคร ตอบ 3 คำถามในหน้าเดียว:
 
-- **Multi-agency intervention** — แสดงบทบาทของหน่วยงานหลายฝ่ายในการแก้ไขปัญหา
-- **Spatial Lineage Story** — เล่าวิวัฒนาการของ inventory จากการร้องเรียน → กรอง TE → focused
-- **Persistent Hotspots & Corridors** — ระบุพื้นที่ที่ต้องการ priority
-- **Methodology Showcase** — แสดงเทคนิคทางสถิติและเครื่องมือที่ใช้
+1. **แก้ไขไปแล้วเท่าไร** — สถานะล่าสุดของแต่ละจุด (จุดเดียวกันที่ปรากฏหลายปีนับเป็น 1 จุด)
+2. **จุดใดยังค้าง** — จุดอยู่ระหว่างดำเนินการและจุดติดปัญหาอุปสรรค พร้อมข้อความอุปสรรครายจุด
+3. **จุดใดเกิดซ้ำ** — จุดและแนวถนนที่พบต่อเนื่องหลายปี เพื่อพิจารณาการแก้เชิงโครงสร้าง
 
-## 🗂 บริบทของข้อมูล / Data Context
+ใช้จัดลำดับความสำคัญและประสานงานระหว่างหน่วยงาน
 
-| ปีงบประมาณ | จำนวนจุด | แหล่งข้อมูล | ขอบเขต |
+## 🧭 แท็บใน Dashboard
+
+| แท็บ | เนื้อหา |
+|---|---|
+| ภาพรวม | บทสรุปผู้บริหาร · สถานะล่าสุด · ที่มาของตัวเลข (4 ขั้นตามภาพ Timeline) · กราฟกลุ่มเขต · ข้อค้นพบเชิงนโยบาย |
+| ลำดับเหตุการณ์ | เส้นทางงาน ส.ค. 2565 – ก.ย. 2568 (วิธีคัดกรอง · แยกตามหน่วยงาน/ผู้วิเคราะห์ · ขยายผล · สถานะ) · วิวัฒนาการบัญชีจุดปัญหารายปี · ประวัติรายจุด |
+| แผนที่ | ตำแหน่งจุดปัญหา (สถานะล่าสุดต่อจุด) บนแผนที่ OpenStreetMap |
+| จุดที่เกิดซ้ำ | ถนนและแนวถนน (Corridor) ที่พบปัญหาต่อเนื่อง |
+| สถานะรายจุด | สัดส่วนสถานะ · สถานะตามกลุ่มเขต · ตารางรายจุด · จุดคงค้างพร้อมอุปสรรค |
+| หน่วยงาน | ข้อมูลจำแนกตามหน่วยงานที่เกี่ยวข้อง |
+| ระเบียบวิธี | เทคนิคทางสถิติและเกณฑ์การนับ |
+| ผู้จัดทำ | ผู้จัดทำและการอ้างอิงข้อมูล |
+
+## 📊 ตัวเลขสำคัญ (สถานะล่าสุด ณ 14 ก.ค. 2569)
+
+- **375 จุด** ไม่ซ้ำตำแหน่ง (เกณฑ์พิกัดห่างกัน < 20 ม. = จุดเดียวกัน)
+- **ติดตามผลแล้ว (กทม.) 127 จุด** → เสร็จสิ้น **109 (85.8%)** · อยู่ระหว่างดำเนินการ **12 (9.4%)** · ติดปัญหาอุปสรรค **6 (4.7%)**
+- ต้องเร่งรัด/ทบทวนมาตรการ **18 จุด** (ดำเนินการ 12 + ติดอุปสรรค 6)
+- จุดนอกอำนาจ กทม. **29 จุด** — ไม่นำมาคิดร้อยละ · ยังไม่มีข้อมูลติดตาม **219 จุด** (จุดปี 2566 ก่อนคัดกรอง TE)
+- จุดซ้ำต่อเนื่องครบ 3 ปี **23 จุด** (จับคู่ตามพิกัด ≤ 250 ม.) · แนวถนน (Corridor) ที่พบครบ 3 ปี **26 แนว** จากทั้งหมด 45 แนว
+
+**เกณฑ์สถานะ:** `0%` = ติดปัญหาอุปสรรค · `1–99%` = อยู่ระหว่างดำเนินการ · `100%` = เสร็จสิ้น — ใช้ชุดคำนี้ทุกหน้า
+
+## 🗓 Timeline การรวบรวมข้อมูลและแก้ไขจุดฝืด (ส.ค. 2565 – ก.ย. 2568)
+
+สรุปตามภาพ Timeline ของผู้จัดทำ แสดงในแท็บ "ลำดับเหตุการณ์" และ "ภาพรวม":
+
+| ขั้น | ช่วงเวลา | สิ่งที่ทำ | ตัวเลข |
 |---|---|---|---|
-| **2566** | 266 | เรื่องร้องเรียน · บช.น. · สำนักงานเขต | กทม. + นอกอำนาจ กทม. |
+| 01 | ส.ค. 2565 | รวบรวมจากสำนักงานเขต / บช.น. / เรื่องร้องเรียน แล้วคัดกรองด้วย **Google Maps Typical Traffic** | 266 จุด (Quick Win ได้ 14 จุด) |
+| 02 | ปี 2566 | วิเคราะห์ร่วม สนข. ด้วยระบบ S-Model | 127 จุดที่มีแนวทาง TE (สจส. 66 + สนข. 61 · กทม. 99 / หน่วยงานอื่น 28) |
+| 03 | ปี 2567–2568 | ดำเนินการแก้ไขและขยายผล | กทม. 99 + 21 (สจส. วิเคราะห์เพิ่ม ปี 2567) + 5 (Corridor พระรามที่ 1) = 125 จุด |
+| 04 | ก.ย. 2568 | สรุปผล | แล้วเสร็จ 107 · ดำเนินการ 12 · ติดอุปสรรค 6 (งานก่อสร้างและกายภาพถนน) |
+
+- ข้อมูลของส่วนนี้เก็บที่ `data/timeline_summary.json` (แก้ตัวเลขที่ไฟล์นี้แล้วหน้าเว็บอัปเดตเอง) — **เป็นไฟล์ที่ดูแลด้วยมือ ไม่ได้สร้างจาก `rebuild_data.py`**
+- ⚠️ **ตัวเลขสองชุดต่างกันโดยเจตนา:** ภาพ Timeline แสดงสถานะ ณ **ก.ย. 2568** (107 จาก 125 จุด = 85.6%) ส่วนแท็บ "สถานะรายจุด" คำนวณจากฐานข้อมูล ณ **14 ก.ค. 2569** (109 จาก 127 จุด = 85.8%) ซึ่งนับฐานและวันที่ต่างกัน — ควรระบุวันที่กำกับทุกครั้งที่อ้างตัวเลข
+
+## 🗂 บริบทของข้อมูลรายปี / Data Context
+
+จำนวนระเบียนในฐานข้อมูล นับตามปีของบันทึก จึงอาจต่างจากเดือน/ปีที่เริ่มงานในภาพ Timeline:
+
+| ปีงบประมาณ | จำนวนระเบียน | แหล่งข้อมูล | ขอบเขต |
+|---|---|---|---|
+| **2566** | 266 | สำนักงานเขต · บช.น. · เรื่องร้องเรียน (คัดกรองด้วย Google Maps Typical Traffic) | กทม. + นอกอำนาจ กทม. |
 | **2567** | 127 | วิเคราะห์ Traffic Engineering (สจส. × สนข.) | กทม. + นอกอำนาจ กทม. |
-| **2568** | 77 | TE วิเคราะห์เพิ่มเติม | เน้น กทม. |
+| **2568** | 77 | TE วิเคราะห์เพิ่มเติม | เน้นพื้นที่รับผิดชอบของ กทม. |
 
-**สำคัญ:** การลดลงของจำนวนจุดไม่ใช่ตัวชี้ "การแก้สำเร็จ" ทั้งหมด แต่เป็นการ refine inventory ตามมิติวิศวกรรมจราจรอย่างเป็นระบบ
+รวม 470 ระเบียน = **375 จุดจริงไม่ซ้ำ**
 
-## 🔄 อัปเดตข้อมูลล่าสุด / Latest Data Update (10 ก.ค. 2569)
+**สำคัญ:** จำนวนที่ลดลงจาก 266 เป็น 127 และ 77 เกิดจากการคัดกรองและปรับขอบเขตตามเกณฑ์วิศวกรรมจราจร **ไม่ได้** หมายความว่าปัญหาจราจรโดยรวมลดลง
+
+## 🎨 รูปแบบการออกแบบ / Design
+
+- **โครงหน้า:** แบบเดียวกับ [BMA-travel-time-dashboard-TH](https://github.com/BMA-Statistics-PW/BMA-travel-time-dashboard-TH) — เมนูด้านข้างย่อได้ · แถบหัวหน้าจอ · โหมดสว่าง/มืด · ปุ่มพิมพ์/บันทึก PDF · แท็บเล็ต = เมนูไอคอน · มือถือ = ลิ้นชักเมนู
+- **สี:** สีหลัก **น้ำเงินกรมท่า `#204268`** · เขียว `#007744` ใช้เฉพาะสถานะ "เสร็จสิ้น" · อำพัน `#e8a447` = กำลังดำเนินการ · แดง = ติดปัญหาอุปสรรค
+- **ตัวอักษร:** หัวข้อ Anuphan · เนื้อหา Sarabun · ตัวเลขใช้เลขอารบิกเท่านั้น (tabular)
+- **มาตรฐาน:** โทน GOV.BKK · ช่องไฟ 4/8/12/16/24/32/48 px · การ์ดมุมโค้ง 12 px · มี ARIA label ให้ตัวช่วยอ่านหน้าจอ
+
+## 🏛 หน่วยงานที่เกี่ยวข้อง / Agencies
+
+- **สจส.** — สำนักการจราจรและขนส่ง (หน่วยหลัก)
+- **สนข.** — สำนักงานนโยบายและแผนการขนส่งและจราจร (วิเคราะห์ร่วม ด้วยระบบ S-Model)
+- **สนย.** — สำนักการโยธา (งานก่อสร้าง/โครงสร้าง)
+- **สำนักเทศกิจ** — กวดขันความเป็นระเบียบ
+- **สำนักงานเขต (50 เขต)** — รับเรื่อง/ประสานในพื้นที่
+- **บช.น.** — บังคับใช้กฎจราจร
+
+## 🚀 Quick Start
+
+ต้องเปิดผ่านเว็บเซิร์ฟเวอร์ (การเปิดไฟล์ `index.html` ตรง ๆ ด้วย `file://` จะโหลดข้อมูลไม่ได้เพราะข้อจำกัด CORS):
+
+```bash
+git clone https://github.com/BMA-Statistics-PW/BMA-Congestion-Problem.git
+cd BMA-Congestion-Problem
+python -m http.server 8080
+# เปิด http://localhost:8080
+```
+
+Dashboard โหลด Chart.js และ Leaflet จาก CDN และแผนที่จาก OpenStreetMap จึงต้องต่ออินเทอร์เน็ต
+
+## 📁 โครงสร้างโปรเจกต์ / Project Structure
+
+```
+BMA-Congestion-Problem/
+├── index.html                  # Dashboard (HTML/CSS/JS ไฟล์เดียว)
+├── data/
+│   ├── combined_data.json      # ชุดข้อมูลรวม 3 ปี (470 ระเบียน)
+│   ├── all_points.geojson      # จุดพร้อมพิกัด (470)
+│   ├── timeline_summary.json   # ตัวเลขตามภาพ Timeline (แก้ด้วยมือ)
+│   ├── manifest.json           # รายการชีตที่ export
+│   └── sheets/                 # export ราย sheet (01–13) เช่น
+│       ├── 11_Corridors.json   #   แนวถนน DBSCAN
+│       └── 13_Pending_Update.json  # จุดค้างดำเนินการ
+├── data.xlsx                   # Workbook ต้นทาง (13 ชีต)
+├── docs/
+│   ├── METHODOLOGY.md          # เกณฑ์การนับและระเบียบวิธี
+│   └── DATA_DICTIONARY.md      # คำอธิบายฟิลด์ของ combined_data.json
+├── scripts/
+│   ├── rebuild_data.py         # สร้างชั้นข้อมูลทั้งหมดจากไฟล์ต้นทาง
+│   └── convert_xlsx_to_data.ps1
+├── BMA_Security_Package/       # เอกสารความปลอดภัย / การอ้างอิง / ตรวจสอบความลับก่อน push
+├── NOTICE.md                   # ประกาศ third-party (OpenStreetMap)
+└── README.md
+```
+
+### 🔁 การอัปเดตข้อมูลรอบถัดไป / Updating the Data
+
+ต้องใช้ Python 3 และ `openpyxl` (`pip install openpyxl`) เมื่อได้ไฟล์รวม 3 ปีฉบับใหม่ ให้รันสคริปต์เดียวจบ — ทุกชั้นข้อมูล (JSON · GeoJSON · `data.xlsx` ชีต 08/13 · manifest) จะถูกสร้างใหม่ให้ตรงกัน และ dashboard จะคำนวณตัวเลขใหม่เอง:
+
+```bash
+python scripts/rebuild_data.py "BMA_จุดฝืดรวมปี 2566-2568.xlsx" .
+```
+
+หลังรันสคริปต์ ให้ตรวจ `data/timeline_summary.json` ด้วยมือ เพราะไม่ได้ถูกสร้างอัตโนมัติ
+
+## 🔬 ระเบียบวิธี / Methodology Highlights
+
+| Method | Tech | Purpose |
+|---|---|---|
+| **Haversine Distance Matching** | numpy · threshold 250 m | จับคู่จุดข้ามปี |
+| **Point Clustering (cluster_id)** | haversine · threshold 20 m | นับจุดจริงไม่ซ้ำ |
+| **K-Means Clustering** | scikit-learn · k=6 | จัดกลุ่มรูปแบบมาตรการ |
+| **DBSCAN Corridor Clustering** | scikit-learn · eps=400 m · min 3 จุด | ระบุแนวถนนปัญหา |
+| **Kernel Density Estimation** | scipy.stats · Gaussian | โซนร้อน |
+| **Inferential Statistics** | scipy.stats | Spearman · Kruskal-Wallis · χ² |
+
+รายละเอียดเกณฑ์ที่ `docs/METHODOLOGY.md`
+
+## 📌 ข้อค้นพบหลัก / Key Findings
+
+1. **จุดซ้ำต่อเนื่องครบ 3 ปี 23 จุด** (จับคู่ตามพิกัด ≤ 250 ม.) — ควรพิจารณาการแก้ไขเชิงโครงสร้างและความร่วมมือหลายหน่วยงาน
+2. **แนวถนนที่พบครบ 3 ปี 26 แนว** จากทั้งหมด 45 แนว (DBSCAN) — เหมาะกับการแก้แบบ corridor มากกว่าแก้ไขแบบจุดเดี่ยว
+3. **ความแตกต่างระหว่างโซนมีนัยสำคัญ** — Kruskal-Wallis H = 19.83, p = 0.001 — ควรมีกลยุทธ์เฉพาะโซน
+4. **จุดค้างดำเนินการส่วนใหญ่ติดข้อจำกัดเชิงโครงสร้าง** (รถไฟฟ้า / อำนาจหน้าที่ / กายภาพ) ไม่ใช่ความล่าช้าของหน่วยดำเนินการ
+
+> ตัวเลขข้างต้นคำนวณสดใน dashboard จากข้อมูลใน `data/` — หากข้อมูลเปลี่ยน ตัวเลขจะเปลี่ยนตาม
+
+## 🔄 บันทึกการตรวจทานข้อมูล / Data Review Log (ก.ค. 2569)
 
 **รอบตรวจทานชุดข้อมูลรวม 3 ปี** (ไฟล์ `BMA_จุดฝืดรวมปี 2566-2568.xlsx` ฉบับแก้ไข):
 
@@ -66,74 +193,7 @@ Dashboard เชิงโต้ตอบ (Interactive) เพื่อแสด�
 | 💰 อยู่ระหว่างของบประมาณ (สัญญาณไฟ adaptive ปี 2569) | 2 | อยู่ระหว่างอนุมัติจ้าง |
 | 👮 ใช้มาตรการชั่วคราว (กวดขันจราจร) | 2 | ยังไม่แก้ที่สาเหตุเชิงกายภาพ |
 
-> **ข้อค้นพบ:** จุดค้างดำเนินการส่วนใหญ่ติดข้อจำกัดเชิงโครงสร้าง (รถไฟฟ้า/อำนาจหน้าที่/กายภาพ) ไม่ใช่ความล่าช้าของหน่วยดำเนินการ · ดูรายละเอียดที่แท็บ "สถานะ · Status" ใน dashboard และไฟล์ `data/sheets/13_Pending_Update.json`
-
-## 🏛 หน่วยงานดำเนินการ / Implementing Agencies
-
-- **สจส.** — สำนักการจราจรและขนส่ง (หน่วยหลัก)
-- **สนย.** — สำนักการโยธา (งานก่อสร้าง/โครงสร้าง)
-- **สำนักเทศกิจ** — กวดขันความเป็นระเบียบ
-- **สนข. (50 เขต)** — รับเรื่อง/ประสานในพื้นที่
-- **บช.น.** — บังคับใช้กฎจราจร
-
-## 🚀 Quick Start
-
-```bash
-# Clone repo
-git clone https://github.com/BMA-Statistics-PW/BMA-Congestion-Problem.git
-cd BMA-Congestion-Problem
-
-# Run local static server
-python -m http.server 8080
-# Open http://localhost:8080
-```
-
-## 📁 Project Structure
-
-```
-BMA-Congestion-Problem/
-├── index.html                  # Main interactive dashboard (this file)
-├── data/
-│   ├── combined_data.json      # Consolidated 3-year dataset
-│   ├── all_points.geojson      # Geo-located points (470)
-│   └── sheets/
-│       ├── 10_Spatial_Lineage.json
-│       ├── 11_Corridors.json
-│       └── ...                 # Other sheet exports
-├── data.xlsx                   # Source Excel workbook (13 sheets)
-├── docs/
-│   ├── METHODOLOGY.md          # Counting rules & analytical methodology
-│   └── DATA_DICTIONARY.md      # Field definitions (combined_data.json)
-├── scripts/
-│   ├── rebuild_data.py         # Rebuild all data layers from source xlsx
-│   └── convert_xlsx_to_data.ps1
-└── README.md
-```
-
-### 🔁 การอัปเดตข้อมูลรอบถัดไป / Updating the Data
-
-เมื่อได้ไฟล์รวม 3 ปีฉบับใหม่ ให้รันสคริปต์เดียวจบ — ทุกชั้นข้อมูล (JSON · GeoJSON · data.xlsx ชีต 08/13 · manifest) จะถูกสร้างใหม่ให้ตรงกัน 100% และ dashboard จะคำนวณตัวเลขใหม่เองทั้งหมด:
-
-```bash
-python scripts/rebuild_data.py "BMA_จุดฝืดรวมปี 2566-2568.xlsx" .
-```
-
-## 🔬 Methodology Highlights
-
-| Method | Tech | Purpose |
-|---|---|---|
-| **Haversine Distance Matching** | numpy · threshold 250m | Cross-year point lineage |
-| **K-Means Clustering** | scikit-learn · k=6 | Solution pattern grouping |
-| **DBSCAN Corridor Clustering** | scikit-learn · eps=400m | Corridor identification |
-| **Kernel Density Estimation** | scipy.stats · Gaussian | Hot zone detection |
-| **Inferential Statistics** | scipy.stats | Spearman ρ, Kruskal-Wallis, χ² |
-
-## 📊 Key Findings
-
-1. **Persistent Hotspots — 22 จุด** ปรากฏใน inventory ทั้ง 3 ปี (Spatial match ≤250m, คำนวณสดจากพิกัดฉบับตรวจทาน 10 ก.ค. 2569)
-2. **25 Persistent Corridors** ที่ active ทั้ง 3 ปี (DBSCAN) — เหมาะกับ corridor-level intervention
-3. **Multi-measure approach** (≥3 มาตรการ) มีอัตราความสำเร็จสูงกว่า single-measure อย่างมีนัยสำคัญ (Spearman ρ=0.141, p=0.044)
-4. **Zone differences are significant** — Kruskal-Wallis H=19.83, p=0.001 — ควรมีกลยุทธ์เฉพาะโซน
+> **ข้อค้นพบ:** จุดค้างดำเนินการส่วนใหญ่ติดข้อจำกัดเชิงโครงสร้าง (รถไฟฟ้า/อำนาจหน้าที่/กายภาพ) ไม่ใช่ความล่าช้าของหน่วยดำเนินการ · ดูรายละเอียดที่แท็บ "สถานะรายจุด" ใน dashboard และไฟล์ `data/sheets/13_Pending_Update.json`
 
 ## 🗺 OpenStreetMap Compliance
 
@@ -141,10 +201,12 @@ python scripts/rebuild_data.py "BMA_จุดฝืดรวมปี 2566-2568.
 - Attribution: © OpenStreetMap contributors (ODbL)
 - References: [OSM Copyright](https://www.openstreetmap.org/copyright) · [Tile Policy](https://operations.osmfoundation.org/policies/tiles/)
 
-## 👤 About the Analyst
+"Google Maps Typical Traffic" ใช้เป็นเกณฑ์อ้างอิงในขั้นคัดกรองจุดปัญหาเท่านั้น dashboard นี้ไม่ได้ดึงข้อมูลหรือฝังแผนที่ของ Google
+
+## 👤 ผู้จัดทำ / About the Analyst
 
 **© Prapawadee W.**
-Professional-Level Statistician
+นักวิชาการสถิติชำนาญการ
 กลุ่มงานสถิติและวิจัย กองนโยบายและแผนงาน
 สำนักการจราจรและขนส่ง กรุงเทพมหานคร
 
