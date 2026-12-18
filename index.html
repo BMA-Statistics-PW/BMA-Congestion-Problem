@@ -1284,7 +1284,6 @@ footer { background: linear-gradient(180deg, var(--brand-deep) 0%, #0D2238 100%)
     <button class="tab active" data-tab="overview" role="tab" aria-selected="true"><span class="ico">▦</span><span class="lbl">ภาพรวม</span></button>
     <button class="tab" data-tab="timeline" role="tab" aria-selected="false"><span class="ico">⏱</span><span class="lbl">ลำดับเหตุการณ์</span></button>
     <button class="tab" data-tab="spatial" role="tab" aria-selected="false"><span class="ico">◎</span><span class="lbl">แผนที่</span></button>
-    <button class="tab" data-tab="hotspots" role="tab" aria-selected="false"><span class="ico">↻</span><span class="lbl">จุดที่เกิดซ้ำ</span></button>
     <button class="tab" data-tab="status" role="tab" aria-selected="false"><span class="ico">✔</span><span class="lbl">สถานะรายจุด</span></button>
     <button class="tab" data-tab="agencies" role="tab" aria-selected="false"><span class="ico">⌂</span><span class="lbl">หน่วยงาน</span></button>
     <button class="tab" data-tab="methodology" role="tab" aria-selected="false"><span class="ico">ƒ</span><span class="lbl">ระเบียบวิธี</span></button>
@@ -1398,8 +1397,7 @@ footer { background: linear-gradient(180deg, var(--brand-deep) 0%, #0D2238 100%)
       </div>
       <p class="qa-note" style="margin-top:14px;">
         หมายเหตุ: จำนวนจุดที่ลดลงจาก 266 เป็น 127 เกิดจาก<strong>การคัดกรองและปรับขอบเขตการวิเคราะห์ตามเกณฑ์วิศวกรรมจราจร</strong>
-        — <strong>ไม่ได้</strong>หมายความว่าจำนวนจุดปัญหาจราจรในภาพรวมลดลง · ตัวเลข 107 / 12 / 6 เป็นสถานะ ณ ก.ย. 2568 ตามภาพ Timeline
-        ส่วนตัวเลขสถานะล่าสุดในแท็บ "สถานะรายจุด" คำนวณจากฐานข้อมูล ณ 14 ก.ค. 2569 จึงอาจต่างกัน
+        — <strong>ไม่ได้</strong>หมายความว่าจำนวนจุดปัญหาจราจรในภาพรวมลดลง · ตัวเลข 125 จุด (107 / 12 / 6) ตรงกันทุกหน้า: ภาพ Timeline และแท็บ "สถานะรายจุด" (ฐานข้อมูลตรวจทาน ก.ค. 2569 เทียบกับชีตภาพรวมจุดฝืด ปี 2568 รายการ A21 เมื่อ ธ.ค. 2569)
       </p>
     </div>
 
@@ -1468,7 +1466,7 @@ footer { background: linear-gradient(180deg, var(--brand-deep) 0%, #0D2238 100%)
         <div class="j-card"><h3>ขั้น 4 · สถานะการดำเนินงาน</h3><div id="jStatus"></div></div>
       </div>
       <div class="j-goal" id="jGoal"></div>
-      <details class="status-note"><summary>หมายเหตุการอ่านตัวเลข</summary><div class="status-note-body">ตัวเลขในส่วนนี้สรุปจากภาพ Timeline (ข้อมูล ณ ก.ย. 2568) เก็บใน <code>data/timeline_summary.json</code> — สถานะแล้วเสร็จ 107 จุด (ฐาน 125 จุด) จึงต่างจากแท็บ "สถานะรายจุด" ที่นับสถานะล่าสุดรายจุดจากบัญชีทั้ง 375 จุด (109 จาก 127 จุดที่ติดตามผล ณ ก.ค. 2569) เพราะฐานจุดและวันที่ข้อมูลต่างกัน จึงไม่ควรนำสองชุดมาเทียบกันโดยตรง</div></details>
+      <details class="status-note"><summary>หมายเหตุการอ่านตัวเลข</summary><div class="status-note-body">ตัวเลขในส่วนนี้สรุปจากภาพ Timeline (ข้อมูล ณ ก.ย. 2568) เก็บใน <code>data/timeline_summary.json</code> — โครงสร้าง กทม. 125 จุด = 99 (ตามรูปแบบ สนข.) + 21 (วิเคราะห์เพิ่มโดย สจส. ตรงกับรายการ A21 ใน Google Sheet ภาพรวมจุดฝืด ปี 2568) + 5 (Corridor พระรามที่ 1) แล้วเสร็จ 107 จุด ตรงกับแท็บ "สถานะรายจุด" ที่นับสถานะล่าสุดรายจุดจากบัญชีทั้ง 375 จุด ทั้งนี้จุดอื่นของ กทม. 2 จุด (แยกประตูน้ำ, ปากซอยสุขุมวิท 26) ไม่อยู่ในรายการ A21 จึงไม่นับเป็นจุดติดตามผล (data/scope_exclusions.json)</div></details>
     </div>
     <div class="two-col tl-grid">
       <!-- LEFT: Timeline -->
@@ -1532,7 +1530,8 @@ footer { background: linear-gradient(180deg, var(--brand-deep) 0%, #0D2238 100%)
               วิเคราะห์ Traffic Engineering <strong>เพิ่มเติม</strong>
               โดยมุ่งเน้นเฉพาะ <strong>พื้นที่รับผิดชอบของ กทม.</strong> เพื่อให้แผนแก้ไขสามารถดำเนินการได้ภายใต้อำนาจหน้าที่
               <div class="tl-stats">
-                <span class="tl-stat">📍 <strong id="tl68pts">77</strong> จุด</span>
+                <span class="tl-stat">📍 <strong id="tl68pts">77</strong> จุดในบัญชีปี 2568</span>
+                <span class="tl-stat">✅ <strong>125</strong> จุดติดตามผลสะสม (99 + 21 + 5)</span>
                 <span class="tl-stat">🎯 <strong>BMA-scope</strong></span>
                 <span class="tl-stat">🔄 <strong id="tl68inh">66%</strong> สืบทอดจาก 2567</span>
                 <span class="tl-stat">⚠️ <strong id="tl683yr">23</strong> จุดที่ดำเนินงานต่อเนื่อง 3 ปี</span>
@@ -1640,28 +1639,6 @@ footer { background: linear-gradient(180deg, var(--brand-deep) 0%, #0D2238 100%)
   </section>
 
   <!-- ========== TAB: HOTSPOTS ========== -->
-  <section class="tab-panel" id="hotspots">
-    <div class="section">
-      <div class="section-head">
-        <div>
-          <h2>ถนนที่พบปัญหาต่อเนื่อง<span class="en">Persistent Roads (grouped by เขต × ถนน, 3 years)</span></h2>
-          <div class="sub">จัดกลุ่มตาม "เขต × ถนน" ที่ปรากฏในบัญชีจุดปัญหาทั้ง 3 ปีงบประมาณ — "จำนวนจุด" นับเฉพาะจุดที่ไม่ซ้ำตำแหน่ง (≤ 250 ม.) ส่วน "ครั้งที่พบ" คือจำนวนที่ปรากฏรวมทุกปี (จุดเดียวกันที่พบหลายปีจึงนับหลายครั้ง)</div>
-        </div>
-      </div>
-      <table class="standard" id="hotspotTable"></table>
-    </div>
-
-    <div class="section">
-      <div class="section-head">
-        <div>
-          <h2>แนวถนนปัญหาต่อเนื่อง<span class="en">Persistent Corridors (DBSCAN clustering)</span></h2>
-          <div class="sub">จัดกลุ่มจุดปัญหาตามพิกัด (eps=400m, min_samples=3) — เห็นเป็น "corridor" ของปัญหาที่ต้องการการแก้แบบเชิงระบบ</div>
-        </div>
-      </div>
-      <table class="standard" id="corridorTable"></table>
-    </div>
-  </section>
-
   <!-- ========== TAB: STATUS ========== -->
   <section class="tab-panel" id="status">
     <div class="section-head status-header">
@@ -2058,7 +2035,6 @@ footer { background: linear-gradient(180deg, var(--brand-deep) 0%, #0D2238 100%)
       <ul>
         <li><a href="#overview">Overview</a></li>
         <li><a href="#timeline">Timeline</a></li>
-        <li><a href="#hotspots">Hotspots</a></li>
         <li><a href="#methodology">Methodology</a></li>
       </ul>
     </div>
@@ -2284,46 +2260,6 @@ function buildHotspots(rows) {
   return Array.from(grouped.values())
     .filter(x => x.years.size >= 3)
     .sort((a,b) => b.uniquePoints - a.uniquePoints || b.count - a.count);
-}
-
-function renderHotspots(rows) {
-  const hs = buildHotspots(rows);
-  let html = '<thead><tr><th>#</th><th>เขต</th><th>ถนน</th>'
-    + '<th style="text-align:right;">จำนวนจุด<br><span style="font-weight:400;font-size:0.88em;color:var(--muted);">(ไม่ซ้ำตำแหน่ง)</span></th>'
-    + '<th style="text-align:right;">ครั้งที่พบ<br><span style="font-weight:400;font-size:0.88em;color:var(--muted);">(รวมทุกปี)</span></th>'
-    + '<th>ปีที่พบ</th></tr></thead><tbody>';
-  hs.forEach((h, i) => {
-    html += `<tr>
-      <td>${i+1}</td>
-      <td>${h.district}</td>
-      <td>${h.road}</td>
-      <td style="text-align:right;"><span class="tag tag-red">${h.uniquePoints}</span></td>
-      <td style="text-align:right; font-family:'Anuphan','Sarabun',sans-serif; font-variant-numeric:tabular-nums; color:var(--muted);">${h.count}</td>
-      <td><span class="tag tag-amber">${Array.from(h.years).sort().join(', ')}</span></td>
-    </tr>`;
-  });
-  html += '</tbody>';
-  document.getElementById('hotspotTable').innerHTML = html;
-}
-
-// ============== CORRIDORS ==============
-function renderCorridors(corrs) {
-  const persistent = corrs.filter(c => Number(c.n_years) >= 3)
-    .sort((a,b) => Number(b.n_points) - Number(a.n_points));
-  let html = '<thead><tr><th>#</th><th>เขตหลัก</th><th>โซน</th><th>ถนนหลัก</th><th style="text-align:right;">จุด</th><th>ปี</th></tr></thead><tbody>';
-  persistent.forEach((c, i) => {
-    const road = String(c.top_road||'').replace(/\n/g,' ');
-    html += `<tr>
-      <td>${i+1}</td>
-      <td>${c.top_district||'-'}</td>
-      <td>${c.top_zone||'-'}</td>
-      <td>${road}</td>
-      <td style="text-align:right;"><span class="tag tag-blue">${c.n_points}</span></td>
-      <td><span class="tag tag-green">3 ปี</span></td>
-    </tr>`;
-  });
-  html += '</tbody>';
-  document.getElementById('corridorTable').innerHTML = html;
 }
 
 // ============== ZONE CHART (horizontal bar, sorted) ==============
@@ -2645,6 +2581,9 @@ function statusOf(p) {
 }
 // เกณฑ์ PW (11 ก.ค. 2569): จุดนอกอำนาจ กทม. ไม่นำมาคิดเปอร์เซ็นต์ — ติดตามเฉพาะจุดของ กทม.
 const EXT_AGENCIES = ['กรมทางหลวง','กรมทางหลวงชนบท','การทางพิเศษแห่งประเทศไทย','การรถไฟแห่งประเทศไทย'];
+// จุดที่ไม่นับเป็นจุดติดตามผล (โหลดจาก data/scope_exclusions.json)
+const EXCLUDED_CLUSTERS = new Set();
+const isExcluded = r => r.cluster_id !== null && r.cluster_id !== undefined && EXCLUDED_CLUSTERS.has(Number(r.cluster_id));
 const isBmaRow = r => !EXT_AGENCIES.includes(String(r.agency_main || '').trim());
 function solMeasures(r) {
   const map = [['sol_traffic_mgmt','จัดการจราจร'],['sol_enforcement','บังคับใช้กม.'],
@@ -2666,11 +2605,13 @@ function latestPoints(rows) {
 function latestStats(rows) {
   const recs = latestPoints(rows);
   const hasProg = r => r.progress_pct !== null && r.progress_pct !== undefined && r.progress_pct !== '';
-  const tracked = recs.filter(hasProg);
-  const nodata = recs.filter(r => !hasProg(r));
+  const excluded = recs.filter(isExcluded);
+  const inScope = recs.filter(r => !isExcluded(r));
+  const tracked = inScope.filter(hasProg);
+  const nodata = inScope.filter(r => !hasProg(r));
   const bma = tracked.filter(isBmaRow), ext = tracked.filter(r => !isBmaRow(r));
   return {
-    recs, total: recs.length, tracked, nodata, bma, ext,
+    recs, total: recs.length, tracked, nodata, excluded, bma, ext,
     complete: bma.filter(r => Number(r.progress_pct) === 100),
     partial: bma.filter(r => { const p = Number(r.progress_pct); return p > 0 && p < 100; }),
     zero: bma.filter(r => Number(r.progress_pct) === 0),
@@ -2742,7 +2683,7 @@ function renderStatusKPIs(tracked, L) {
   const ls = locStats(tracked);
   const lpct = v => ls.n ? ((v / ls.n) * 100).toFixed(1) : '0.0';
   grid.innerHTML = `
-    <div class="kpi"><div class="lbl">จุดปัญหาทั้งหมด</div><div class="val">${L.total}</div><div class="hint">จุดไม่ซ้ำตำแหน่ง (พิกัดห่าง &lt;20 ม. นับเป็นหนึ่ง)</div></div>
+    <div class="kpi"><div class="lbl">จุดปัญหาทั้งหมด</div><div class="val">${L.total}</div><div class="hint">จุดไม่ซ้ำตำแหน่ง (พิกัดห่าง &lt;20 ม. นับเป็นหนึ่ง)${L.excluded.length ? ` · ไม่นับเป็นจุดติดตามผล ${L.excluded.length} จุด` : ''}</div></div>
     <div class="kpi"><div class="lbl">ติดตามผลแล้ว (กทม.)</div><div class="val">${ls.n}</div><div class="hint">ฐานคิดร้อยละ · ไม่รวมจุดนอกอำนาจ กทม. ${L.ext.length} จุด</div></div>
     <div class="kpi success"><div class="lbl">เสร็จสิ้น</div><div class="val">${ls.done}</div><div class="hint">${lpct(ls.done)}% ของที่ติดตามผล</div></div>
     <div class="kpi warning"><div class="lbl">อยู่ระหว่างดำเนินการ</div><div class="val">${ls.partial}</div><div class="hint">${lpct(ls.partial)}% · ความคืบหน้า 1–99%</div></div>
@@ -2965,7 +2906,7 @@ function setPrintDate() {
   });
 }
 function renderStatusTab(rows) {
-  const trackedAll = rows.filter(r => r.progress_pct !== null && r.progress_pct !== undefined);
+  const trackedAll = rows.filter(r => r.progress_pct !== null && r.progress_pct !== undefined && !isExcluded(r));
   const tracked = trackedAll.filter(isBmaRow);   // ฐานคิด % = จุดของ กทม. เท่านั้น
   const L = latestStats(rows);
   renderStatusKPIs(tracked, L);
@@ -3005,7 +2946,7 @@ function renderRegister(rows) {
     const sF = document.getElementById('regStatus').value;
     const q = (document.getElementById('regSearch').value || '').trim().toLowerCase();
     const list = data.filter(r =>
-      (sF === 'all' || regStatusOf(r.progress_pct) === sF) &&
+      (sF === 'all' || (!isExcluded(r) && regStatusOf(r.progress_pct) === sF)) &&
       (!q || `${r.point_name || ''} ${r.district || ''} ${r.road || ''}`.toLowerCase().includes(q)));
 
     let html = `<thead><tr>
@@ -3021,7 +2962,7 @@ function renderRegister(rows) {
         <td>${r.district || '-'}</td>
         <td>${r.agency_main || 'ยังไม่ระบุ'}</td>
         <td>${regApproach(r)}</td>
-        <td>${regResultText(r.progress_pct)}</td>
+        <td>${regResultText(r.progress_pct)}${isExcluded(r) ? '<br/><small style="color:var(--steel);">ไม่นับเป็นจุดติดตามผล</small>' : ''}</td>
       </tr>`;
     });
     html += '</tbody>';
@@ -3207,6 +3148,8 @@ function renderPendingUpdate(allRows) {
 
 async function init() {
   try {
+    const scopeEx = await fetchJson('data/scope_exclusions.json').catch(() => null);
+    if (scopeEx && Array.isArray(scopeEx.excluded_clusters)) scopeEx.excluded_clusters.forEach(e => EXCLUDED_CLUSTERS.add(Number(e.cluster_id)));
     const [combinedRows, geoJson, corridors, pendingRows] = await Promise.all([
       fetchJson('data/combined_data.json'),
       fetchJson('data/all_points.geojson'),
@@ -3252,14 +3195,12 @@ async function init() {
     setTxt('tl68pts', byYear[2568]);   setTxt('tl68inh', inh68pct + '%');   setTxt('tl683yr', persistent3yr);
 
     renderAreaType(combinedRows);
-    renderHotspots(combinedRows);
-    renderCorridors(corridors);
     renderZoneChart(combinedRows);
     renderLineageStack(lineage);
     renderPointHistory(lineage);
     renderDistrictChart(combinedRows);
     renderStatusTab(combinedRows);
-    const trackedRows = combinedRows.filter(r => [2567, 2568].includes(toInt(r.year)) && r.progress_pct !== null && r.progress_pct !== undefined);
+    const trackedRows = combinedRows.filter(r => [2567, 2568].includes(toInt(r.year)) && r.progress_pct !== null && r.progress_pct !== undefined && !isExcluded(r));
     renderLocationStatus(trackedRows.filter(isBmaRow));   // ฐานคิด % = จุดของ กทม.
     if (pendingRows) renderPendingUpdate(pendingRows);
     renderRegister(combinedRows);
